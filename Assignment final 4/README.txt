@@ -5,6 +5,8 @@ Registration: Sp24-bcs-182
 
 Contents
 - Assignment 4 Report.docx: detailed report, requirements map, previews, and backend setup notes
+- Reports/Assignment_03_Progress_and_Solutions.pdf: A3 task answers, evidence previews, progress, and submission checklist
+- Reports/Assignment_04_Progress_and_Solutions.pdf: A4 task answers, evidence previews, progress, API note, and backend checklist
 - Assignment 4 Brief.pdf: supplied assignment requirements
 - lib/, assets/, android/, web/: Flutter app source and resources
 - pubspec.yaml / pubspec.lock: dependencies
