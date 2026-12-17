@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -159,34 +160,45 @@ class DashboardScreen extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _FinancialMiniCard(
-                          label: 'This Month Revenue',
-                          value: AppUtils.formatCurrency(thisMonthSales),
-                          icon: Icons.trending_up,
-                          color: AppColors.success,
+                        child: FadeInUp(
+                          duration: const Duration(milliseconds: 420),
+                          child: _FinancialMiniCard(
+                            label: 'This Month Revenue',
+                            value: AppUtils.formatCurrency(thisMonthSales),
+                            icon: Icons.trending_up,
+                            color: AppColors.success,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _FinancialMiniCard(
-                          label: 'This Month Expenses',
-                          value: AppUtils.formatCurrency(thisMonthExpenses),
-                          icon: Icons.trending_down,
-                          color: AppColors.warning,
+                        child: FadeInUp(
+                          delay: const Duration(milliseconds: 90),
+                          duration: const Duration(milliseconds: 420),
+                          child: _FinancialMiniCard(
+                            label: 'This Month Expenses',
+                            value: AppUtils.formatCurrency(thisMonthExpenses),
+                            icon: Icons.trending_down,
+                            color: AppColors.warning,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _FinancialMiniCard(
-                    label: 'Net Profit (All Time)',
-                    value: AppUtils.formatCurrency(profit),
-                    icon: profit >= 0
-                        ? Icons.account_balance_wallet
-                        : Icons.warning_amber,
-                    color:
-                        profit >= 0 ? AppColors.success : AppColors.error,
-                    isWide: true,
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 160),
+                    duration: const Duration(milliseconds: 420),
+                    child: _FinancialMiniCard(
+                      label: 'Net Profit (All Time)',
+                      value: AppUtils.formatCurrency(profit),
+                      icon: profit >= 0
+                          ? Icons.account_balance_wallet
+                          : Icons.warning_amber,
+                      color:
+                          profit >= 0 ? AppColors.success : AppColors.error,
+                      isWide: true,
+                    ),
                   ),
 
                   const SizedBox(height: 20),
@@ -202,51 +214,74 @@ class DashboardScreen extends ConsumerWidget {
                     crossAxisSpacing: 10,
                     childAspectRatio: 1.1,
                     children: [
-                      StatCard(
-                        label: 'Total',
-                        value: '$totalRabbits',
-                        icon: Icons.pets,
-                        color: AppColors.primary,
-                        compact: true,
-                        onTap: () => context.go('/rabbits'),
+                      FadeInUp(
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Total',
+                          value: '$totalRabbits',
+                          icon: Icons.pets,
+                          color: AppColors.primary,
+                          compact: true,
+                          onTap: () => context.go('/rabbits'),
+                        ),
                       ),
-                      StatCard(
-                        label: 'Bucks',
-                        value: '$bucks',
-                        icon: Icons.male,
-                        color: AppColors.info,
-                        compact: true,
+                      FadeInUp(
+                        delay: const Duration(milliseconds: 50),
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Bucks',
+                          value: '$bucks',
+                          icon: Icons.male,
+                          color: AppColors.info,
+                          compact: true,
+                        ),
                       ),
-                      StatCard(
-                        label: 'Does',
-                        value: '$does',
-                        icon: Icons.female,
-                        color: AppColors.accentOrange,
-                        compact: true,
+                      FadeInUp(
+                        delay: const Duration(milliseconds: 100),
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Does',
+                          value: '$does',
+                          icon: Icons.female,
+                          color: AppColors.accentOrange,
+                          compact: true,
+                        ),
                       ),
-                      StatCard(
-                        label: 'Pregnant',
-                        value: '$pregnantDoes',
-                        icon: Icons.favorite,
-                        color: AppColors.statusPregnant,
-                        compact: true,
-                        onTap: () => context.go('/breeding'),
+                      FadeInUp(
+                        delay: const Duration(milliseconds: 150),
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Pregnant',
+                          value: '$pregnantDoes',
+                          icon: Icons.favorite,
+                          color: AppColors.statusPregnant,
+                          compact: true,
+                          onTap: () => context.go('/breeding'),
+                        ),
                       ),
-                      StatCard(
-                        label: 'Sick',
-                        value: '$sickRabbits',
-                        icon: Icons.local_hospital_outlined,
-                        color: AppColors.error,
-                        compact: true,
-                        onTap: () => context.go('/health'),
+                      FadeInUp(
+                        delay: const Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Sick',
+                          value: '$sickRabbits',
+                          icon: Icons.local_hospital_outlined,
+                          color: AppColors.error,
+                          compact: true,
+                          onTap: () => context.go('/health'),
+                        ),
                       ),
-                      StatCard(
-                        label: 'Sold',
-                        value: '$soldRabbits',
-                        icon: Icons.sell_outlined,
-                        color: AppColors.statusSold,
-                        compact: true,
-                        onTap: () => context.go('/sales'),
+                      FadeInUp(
+                        delay: const Duration(milliseconds: 250),
+                        duration: const Duration(milliseconds: 380),
+                        child: StatCard(
+                          label: 'Sold',
+                          value: '$soldRabbits',
+                          icon: Icons.sell_outlined,
+                          color: AppColors.statusSold,
+                          compact: true,
+                          onTap: () => context.go('/sales'),
+                        ),
                       ),
                     ],
                   ),
@@ -461,36 +496,43 @@ class _QuickActionsGrid extends ConsumerWidget {
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
       childAspectRatio: 1.0,
-      children: actions.map((action) => GestureDetector(
-        onTap: () => context.go(action.path),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.border),
-            boxShadow: AppShadows.card,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(action.icon, color: AppColors.primary, size: 26),
-              const SizedBox(height: 6),
-              Text(
-                action.label,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+      children: List.generate(actions.length, (index) {
+        final action = actions[index];
+        return FadeInUp(
+          delay: Duration(milliseconds: 35 * index),
+          duration: const Duration(milliseconds: 360),
+          child: GestureDetector(
+            onTap: () => context.go(action.path),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.card,
               ),
-            ],
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(action.icon, color: AppColors.primary, size: 26),
+                  const SizedBox(height: 6),
+                  Text(
+                    action.label,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      )).toList(),
+        );
+      }),
     );
   }
 }

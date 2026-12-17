@@ -29,7 +29,17 @@ Choose a connected Android device or emulator when Flutter asks. The source incl
 
 ## Firebase setup status
 
-The client configuration is present. For live account and database operations, the Firebase project must have Email/Password sign-in enabled and Cloud Firestore created, with the included rules deployed. The accompanying reports state that live provisioning and real-data verification were not completed when they were prepared. The report images are labeled as illustrative UI previews, not live database evidence.
+The Firebase client configuration is present for `rabbit-track-android`. Cloud Firestore was created in `asia-south1` (Mumbai) in production mode, and the owner-only rules in `firestore.rules` were published. Email/Password sign-in is enabled. The Auth account and matching `/users/{uid}` profile are present; a password reset email was sent so the account owner can choose a private password. The profile's farm is still unset until the owner completes farm setup in the app. The assignment reports were prepared before this console check; their screenshots are illustrative previews, not live database evidence.
+
+To inspect the account, open Firebase Console → **Authentication → Users**. To inspect its profile, open **Firestore Database → Data → users**. The document ID is the Firebase Auth UID.
+
+## Demo account and password handling
+
+The app creates a matching `/users/{uid}` profile and farm when a new user registers. Firebase Authentication manages passwords; never put a real password in this README, source code, or GitHub. The current account's reset email was sent to its registered email address. For later changes, use the app's **Forgot password** flow.
+
+## Motion and transitions
+
+The dashboard uses staggered fade-and-rise entrances for financial summaries, rabbit statistics, and quick actions. Rabbit cards also use shared-element transitions into their detail views, and the bottom navigation animates its selected state.
 
 ## GitHub
 
