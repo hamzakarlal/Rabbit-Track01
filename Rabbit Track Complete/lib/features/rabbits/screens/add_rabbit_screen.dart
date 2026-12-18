@@ -1,12 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
 
+import '../../../core/services/rabbit_photo_codec.dart';
 import '../../../models/rabbit_model.dart';
 import '../../../providers/rabbit_provider.dart';
 import '../../../features/auth/providers/auth_provider.dart';
@@ -34,7 +33,6 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
   DateTime _dob = DateTime.now().subtract(const Duration(days: 90));
   bool _loading = false;
   Uint8List? _photoBytes;
-  String? _photoName;
   String? _photoUrl;
 
   Future<void> _pickPhoto(ImageSource source) async {
@@ -48,7 +46,6 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
       if (!mounted) return;
       setState(() {
         _photoBytes = bytes;
-        _photoName = file.name;
       });
     } catch (e) {
       if (!mounted) return;
@@ -117,18 +114,11 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
     }
     if (_photoBytes != null) {
       try {
-        final name = (_photoName ?? '').toLowerCase();
-        final extension = name.endsWith('.png') ? 'png' : name.endsWith('.webp') ? 'webp' : 'jpg';
-        final contentType = extension == 'jpg' ? 'image/jpeg' : 'image/$extension';
-        final rabbitFolder = widget.existingRabbit?.id ?? const Uuid().v4();
-        final photo = FirebaseStorage.instance.ref().child('farms/$farmId/rabbits/$rabbitFolder/${const Uuid().v4()}.$extension');
-        await photo.putData(_photoBytes!, SettableMetadata(contentType: contentType));
-        _photoUrl = await photo.getDownloadURL();
-        _photoBytes = null;
+        _photoUrl = encodeRabbitPhoto(_photoBytes!);
       } catch (_) {
         if (!mounted) return;
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Photo upload failed. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not prepare this photo. Please choose another image.')));
         return;
       }
     }
@@ -146,6 +136,14 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
       status: old?.status ?? RabbitStatus.active,
       photoUrl: _photoUrl,
       cageNumber: _cageCtrl.text.trim().isEmpty ? null : _cageCtrl.text.trim(),
+      farmSection: old?.farmSection,
+      fatherId: old?.fatherId,
+      motherId: old?.motherId,
+      fatherTag: old?.fatherTag,
+      motherTag: old?.motherTag,
+      purchaseDate: old?.purchaseDate,
+      purchaseCost: old?.purchaseCost,
+      source: old?.source,
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       createdAt: old?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
@@ -177,6 +175,8 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(width: 150, height: 120, child: _photoBytes != null
                     ? Image.memory(_photoBytes!, fit: BoxFit.cover)
+                    : decodeRabbitPhoto(_photoUrl) != null
+                        ? Image.memory(decodeRabbitPhoto(_photoUrl)!, fit: BoxFit.cover)
                     : _photoUrl != null && _photoUrl!.startsWith('https://')
                         ? Image.network(_photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.pets, size: 48))
                         : _photoUrl != null && _photoUrl!.startsWith('assets/')
@@ -185,7 +185,7 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
               ),
               TextButton.icon(onPressed: _loading ? null : _choosePhoto, icon: const Icon(Icons.add_a_photo_outlined), label: Text(_photoBytes != null || _photoUrl != null ? 'Change rabbit photo' : 'Add rabbit photo')),
               if (_photoBytes != null || _photoUrl != null)
-                TextButton(onPressed: _loading ? null : () => setState(() { _photoBytes = null; _photoName = null; _photoUrl = null; }), child: const Text('Remove photo')),
+                TextButton(onPressed: _loading ? null : () => setState(() { _photoBytes = null; _photoUrl = null; }), child: const Text('Remove photo')),
             ])),
             const SizedBox(height: 12),
             TextFormField(

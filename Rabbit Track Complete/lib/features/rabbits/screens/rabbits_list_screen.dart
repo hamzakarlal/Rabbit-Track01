@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/rabbit_photo_codec.dart';
 import '../../../models/rabbit_model.dart';
 import '../../../providers/rabbit_provider.dart';
 
@@ -325,6 +326,11 @@ Widget rabbitPhotoImage(RabbitModel rabbit, {double? height, double? width}) {
     fit: BoxFit.cover,
   );
   final url = rabbit.photoUrl;
+  final storedPhoto = decodeRabbitPhoto(url);
+  if (storedPhoto != null) {
+    return Image.memory(storedPhoto, height: height, width: width,
+      fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback);
+  }
   if (url != null &&
       (url.startsWith('https://') || url.startsWith('http://'))) {
     return Image.network(
