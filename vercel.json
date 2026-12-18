@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "bash 'Rabbit Track Complete/tools/vercel_build.sh'",
+  "outputDirectory": "Rabbit Track Complete/build/web"
+}
