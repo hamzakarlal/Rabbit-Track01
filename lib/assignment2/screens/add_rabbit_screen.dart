@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
+import '../models/rabbit.dart';
 import '../theme/a2_theme.dart';
 
-// ============================================================
-// AddRabbitScreen — the input screen of Rabbit Track (LOOK
-// ONLY, as the assignment says: "It does not need to work yet").
-//
-// Layout practice (Unit 3): photo placeholder, TextFields with
-// prefix icons, a DropdownButtonFormField for the breed, a
-// Row with two gender options, and a full-width Save button.
-// Real saving is added in Assignment 4.
-// ============================================================
-class AddRabbitScreen extends StatelessWidget {
-  const AddRabbitScreen({super.key});
+class AddRabbitScreen extends StatefulWidget {
+  const AddRabbitScreen({super.key, this.existingTagNumbers = const []});
 
-  // Dummy breed list for the dropdown.
+  final List<String> existingTagNumbers;
+
+  @override
+  State<AddRabbitScreen> createState() => _AddRabbitScreenState();
+}
+
+class _AddRabbitScreenState extends State<AddRabbitScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameController = TextEditingController();
+  final _tagController = TextEditingController();
+  final _cageController = TextEditingController();
+  final _dobController = TextEditingController();
+
+  String _selectedBreed = 'New Zealand White';
+  String _selectedGender = 'Male';
+
   static const List<String> _breeds = [
     'New Zealand White',
     'Dutch',
@@ -25,201 +34,322 @@ class AddRabbitScreen extends StatelessWidget {
   ];
 
   @override
+  void dispose() {
+    _nameController.dispose();
+    _tagController.dispose();
+    _cageController.dispose();
+    _dobController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _selectDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now().subtract(const Duration(days: 120)),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: A2Colors.primaryMedium,
+              onPrimary: Colors.white,
+              onSurface: A2Colors.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _dobController.text = DateFormat('dd MMM yyyy').format(picked);
+      });
+    }
+  }
+
+  void _saveRabbit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final newRabbit = Rabbit(
+      name: _nameController.text.trim(),
+      tagNumber: _tagController.text.trim().toUpperCase(),
+      breed: _selectedBreed,
+      gender: _selectedGender,
+      cageNumber: _cageController.text.trim(),
+      dateOfBirth: _dobController.text.trim(),
+      imagePath: 'assets/images/rabbit_white.png',
+    );
+
+    Navigator.pop(context, newRabbit);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add New Rabbit')),
+      appBar: AppBar(
+        title: const Text('Add New Rabbit'),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ---- Photo placeholder with a camera badge ----
-            Center(
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 48,
-                    backgroundColor: A2Colors.surfaceGreen,
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/images/logo.png',
-                        width: 86,
-                        height: 86,
-                        fit: BoxFit.cover,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Stack(
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: A2Colors.surfaceGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: A2Colors.border, width: 2),
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                  const Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: CircleAvatar(
-                      radius: 16,
-                      backgroundColor: A2Colors.primary,
-                      child: Icon(
-                        Icons.camera_alt_outlined,
-                        size: 16,
-                        color: Colors.white,
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: GestureDetector(
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Photo selector opened'),
+                              duration: Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        child: const CircleAvatar(
+                          radius: 16,
+                          backgroundColor: A2Colors.primaryMedium,
+                          child: Icon(
+                            Icons.camera_alt_outlined,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Center(
+                child: Text(
+                  'Upload rabbit profile photo',
+                  style: TextStyle(fontSize: 12, color: A2Colors.textHint),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Rabbit Name',
+                  hintText: 'e.g. Snowy',
+                  prefixIcon: Icon(Icons.pets_outlined),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter rabbit name';
+                  }
+                  if (value.trim().length < 2) {
+                    return 'Name must contain at least 2 characters';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _tagController,
+                decoration: const InputDecoration(
+                  labelText: 'Farm Tag Number',
+                  hintText: 'e.g. RT-006',
+                  prefixIcon: Icon(Icons.tag),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter tag number';
+                  }
+                  final tag = value.trim().toUpperCase();
+                  if (!RegExp(r'^[A-Z]{1,4}-?\d{3,}$').hasMatch(tag)) {
+                    return 'Use a tag such as RT-006';
+                  }
+                  if (widget.existingTagNumbers
+                      .map((existing) => existing.toUpperCase())
+                      .contains(tag)) {
+                    return 'This tag number is already in use';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<String>(
+                initialValue: _selectedBreed,
+                decoration: const InputDecoration(
+                  labelText: 'Breed',
+                  prefixIcon: Icon(Icons.category_outlined),
+                ),
+                items: _breeds
+                    .map(
+                      (b) => DropdownMenuItem(value: b, child: Text(b)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedBreed = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+
+              const Text(
+                'Gender',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: A2Colors.textGrey,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _GenderCard(
+                      icon: Icons.male,
+                      label: 'Male',
+                      isSelected: _selectedGender == 'Male',
+                      activeColor: Colors.blue.shade700,
+                      onTap: () => setState(() => _selectedGender = 'Male'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _GenderCard(
+                      icon: Icons.female,
+                      label: 'Female',
+                      isSelected: _selectedGender == 'Female',
+                      activeColor: Colors.pink.shade600,
+                      onTap: () => setState(() => _selectedGender = 'Female'),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 8),
-            const Center(
-              child: Text(
-                'Add rabbit photo',
-                style: TextStyle(fontSize: 12, color: A2Colors.textHint),
-              ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
-            // ---- TextFields (one per entity field) ----
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Rabbit Name',
-                hintText: 'e.g. Snowy',
-                prefixIcon: Icon(Icons.pets_outlined),
+              TextFormField(
+                controller: _cageController,
+                decoration: const InputDecoration(
+                  labelText: 'Cage Number',
+                  hintText: 'e.g. B-09',
+                  prefixIcon: Icon(Icons.home_work_outlined),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a cage number';
+                  }
+                  return null;
+                },
               ),
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Tag Number',
-                hintText: 'e.g. RT-006',
-                prefixIcon: Icon(Icons.tag),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Breed',
-                hintText: 'Select breed',
-                prefixIcon: Icon(Icons.category_outlined),
-              ),
-              items: _breeds
-                  .map(
-                    (b) => DropdownMenuItem(value: b, child: Text(b)),
-                  )
-                  .toList(),
-              onChanged: (value) {}, // look only — no logic yet
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // ---- Gender selection (static look, no state) ----
-            const Text(
-              'Gender',
-              style: TextStyle(fontSize: 13, color: A2Colors.textGrey),
-            ),
-            const SizedBox(height: 8),
-            const Row(
-              children: [
-                Expanded(
-                  child: _GenderOption(
-                    icon: Icons.male,
-                    label: 'Male',
-                    selected: true,
+              TextFormField(
+                controller: _dobController,
+                readOnly: true,
+                onTap: _selectDate,
+                decoration: InputDecoration(
+                  labelText: 'Date of Birth',
+                  hintText: 'Tap to pick date',
+                  prefixIcon: const Icon(Icons.calendar_month_outlined),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.date_range_outlined),
+                    onPressed: _selectDate,
                   ),
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _GenderOption(
-                    icon: Icons.female,
-                    label: 'Female',
-                    selected: false,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Cage Number',
-                hintText: 'e.g. B-09',
-                prefixIcon: Icon(Icons.home_work_outlined),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please select the date of birth';
+                  }
+                  return null;
+                },
               ),
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Date of Birth',
-                hintText: 'dd MMM yyyy',
-                prefixIcon: Icon(Icons.calendar_month_outlined),
-                suffixIcon: Icon(Icons.calendar_month_outlined),
-              ),
-            ),
-            const SizedBox(height: 28),
+              const SizedBox(height: 28),
 
-            // ---- Save button (dummy action only) ----
-            ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Dummy save — real saving comes in Assignment 4'),
-                    backgroundColor: A2Colors.primaryDark,
-                  ),
-                );
-              },
-              icon: const Icon(Icons.save_outlined),
-              label: const Text('Save Rabbit'),
-            ),
-            const SizedBox(height: 12),
-            const Center(
-              child: Text(
-                'This form is for design only — it becomes functional in Assignment 3.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: A2Colors.textHint),
+              ElevatedButton.icon(
+                onPressed: _saveRabbit,
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Save Rabbit Record'),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// One selectable-looking gender option (a decorated Container).
-class _GenderOption extends StatelessWidget {
+class _GenderCard extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool selected;
+  final bool isSelected;
+  final Color activeColor;
+  final VoidCallback onTap;
 
-  const _GenderOption({
+  const _GenderCard({
     required this.icon,
     required this.label,
-    required this.selected,
+    required this.isSelected,
+    required this.activeColor,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: selected ? A2Colors.surfaceGreen : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: selected ? A2Colors.primary : A2Colors.border,
-          width: selected ? 1.4 : 1,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? A2Colors.surfaceGreen : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? A2Colors.primaryMedium : A2Colors.border,
+            width: isSelected ? 1.6 : 1,
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 19,
-            color: selected ? A2Colors.primary : A2Colors.textHint,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? A2Colors.primaryDark : A2Colors.textGrey,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: isSelected ? activeColor : A2Colors.textHint,
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? A2Colors.primary : A2Colors.textGrey,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

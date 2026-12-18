@@ -89,11 +89,8 @@ dev_dependencies:
   riverpod_generator: ^2.6.3
   json_serializable: ^6.9.5
   json_annotation: ^4.9.0
-  # +1 bonus: generates the custom Android launcher icon
   flutter_launcher_icons: ^0.14.1
 
-# +1 bonus: Rabbit Track launcher icon configuration.
-# Run with:  dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
   ios: false
@@ -106,7 +103,6 @@ flutter:
     - assets/icons/
     - assets/animations/
 
-  # +1 bonus: custom font (Poppins) loaded from assets/fonts.
   fonts:
     - family: Poppins
       fonts:
