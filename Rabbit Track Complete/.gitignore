@@ -1,0 +1,10 @@
+# Generated Flutter and IDE files
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.idea/
+.vscode/.browse.cpb
+.vscode/.history/
