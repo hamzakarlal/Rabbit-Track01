@@ -12,8 +12,9 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).matchedLocation;
-    final palette = SectionPalette.forPath(location);
     final theme = Theme.of(context);
+    final palette = SectionPalette.forPath(location)
+        .forBrightness(theme.brightness);
     final light = theme.brightness == Brightness.light;
     const items = [
       (
@@ -59,18 +60,16 @@ class HomeShell extends ConsumerWidget {
         ? 3
         : 4;
     return Scaffold(
-      backgroundColor: light
-          ? palette.background
-          : theme.scaffoldBackgroundColor,
+      backgroundColor: palette.background,
       body: Theme(
-        data: light
-            ? theme.copyWith(
-                scaffoldBackgroundColor: palette.background,
-                cardTheme: theme.cardTheme.copyWith(
-                  color: Color.lerp(Colors.white, palette.background, .45),
-                ),
-              )
-            : theme,
+        data: theme.copyWith(
+          scaffoldBackgroundColor: palette.background,
+          cardTheme: theme.cardTheme.copyWith(
+            color: light
+                ? Color.lerp(Colors.white, palette.background, .45)
+                : Color.lerp(AppColors.darkSurface, palette.background, .35),
+          ),
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -79,7 +78,7 @@ class HomeShell extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: Material(
-        color: AppColors.surface,
+        color: light ? AppColors.surface : AppColors.darkSurface,
         child: SafeArea(
           top: false,
           child: Center(
@@ -116,7 +115,9 @@ class HomeShell extends ConsumerWidget {
                                   size: 21,
                                   color: i == index
                                       ? palette.accent
-                                      : AppColors.textSecondary,
+                                      : light
+                                      ? AppColors.textSecondary
+                                      : AppColors.darkTextSecondary,
                                 ),
                               ),
                               Text(
@@ -127,8 +128,10 @@ class HomeShell extends ConsumerWidget {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: i == index
-                                      ? AppColors.primary
-                                      : AppColors.textSecondary,
+                                      ? palette.accent
+                                      : light
+                                      ? AppColors.textSecondary
+                                      : AppColors.darkTextSecondary,
                                 ),
                               ),
                             ],

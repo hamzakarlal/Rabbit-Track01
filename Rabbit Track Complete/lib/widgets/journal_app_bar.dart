@@ -30,7 +30,7 @@ PreferredSizeWidget journalAppBar({
       builder: (context) {
         final current = SectionPalette.forPath(
           GoRouterState.of(context).uri.path,
-        );
+        ).forBrightness(Theme.of(context).brightness);
         return ColoredBox(
           color: current.background,
           child: IgnorePointer(
@@ -74,20 +74,27 @@ PreferredSizeWidget journalAppBar({
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          section,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: palette.accent,
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
+        Builder(
+          builder: (context) => Text(
+            section,
+            style: AppTextStyles.labelSmall.copyWith(
+              color: palette.forBrightness(Theme.of(context).brightness).accent,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(height: 3),
-        DefaultTextStyle(
-          style: AppTextStyles.displayMedium.copyWith(fontSize: 27),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          child: title,
+        Builder(
+          builder: (context) => DefaultTextStyle(
+            style: AppTextStyles.displayMedium.copyWith(
+              fontSize: 27,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: title,
+          ),
         ),
         if (subtitle != null)
           Text(

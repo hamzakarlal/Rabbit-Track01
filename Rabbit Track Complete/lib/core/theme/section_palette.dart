@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 
+import 'app_theme.dart';
+
 class SectionPalette {
   final Color background, tint, accent;
   final IconData icon;
   const SectionPalette(this.background, this.tint, this.accent, this.icon);
+
+  SectionPalette forBrightness(Brightness brightness) {
+    if (brightness == Brightness.light) return this;
+    return SectionPalette(
+      Color.lerp(background, AppColors.darkBackground, .92)!,
+      Color.lerp(tint, AppColors.darkSurface, .78)!,
+      Color.lerp(accent, AppColors.darkTextPrimary, .58)!,
+      icon,
+    );
+  }
 
   static const home = SectionPalette(
     Color(0xFFF4F0E8),

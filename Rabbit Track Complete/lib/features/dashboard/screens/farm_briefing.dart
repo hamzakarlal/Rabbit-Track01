@@ -59,12 +59,16 @@ class FarmBriefing extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: SectionPalette.operations.tint,
+                color: SectionPalette.operations
+                    .forBrightness(Theme.of(context).brightness)
+                    .tint,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 Icons.dashboard_customize_rounded,
-                color: SectionPalette.operations.accent,
+                color: SectionPalette.operations
+                    .forBrightness(Theme.of(context).brightness)
+                    .accent,
               ),
             ),
             const SizedBox(width: 10),
@@ -144,7 +148,13 @@ class FarmBriefing extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(9, 8, 7, 6),
                         child: Row(
                           children: [
-                            Icon(h.$4, size: 19, color: h.$6.accent),
+                            Icon(
+                              h.$4,
+                              size: 19,
+                              color: h.$6
+                                  .forBrightness(Theme.of(context).brightness)
+                                  .accent,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Column(

@@ -5,6 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // ── Color Palette ──────────────────────────────────────────────────────────────
 class AppColors {
+  static Color surfaceFor(Color color, Brightness brightness) =>
+      brightness == Brightness.dark && color.computeLuminance() > .35
+      ? Color.lerp(color, darkSurface, .78)!
+      : color;
+
+  static Color accentFor(Color color, Brightness brightness) =>
+      brightness == Brightness.dark
+      ? Color.lerp(color, darkTextPrimary, .58)!
+      : color;
   // Primary greens
   static const Color primary = Color(0xFF244D3B);
   static const Color primaryDark = Color(0xFF153629);
@@ -72,56 +81,38 @@ class AppTextStyles {
     fontFamily: 'LibreBaskerville',
     fontSize: 36,
     fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
     height: 1.12,
   );
   static TextStyle get displayMedium => displayLarge.copyWith(fontSize: 30);
   static TextStyle get headlineLarge => displayLarge.copyWith(fontSize: 26);
   static TextStyle get headlineMedium => displayLarge.copyWith(fontSize: 22);
   static TextStyle get headlineSmall => displayLarge.copyWith(fontSize: 19);
-  static TextStyle get titleLarge => GoogleFonts.inter(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get titleLarge =>
+      GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600);
 
-  static TextStyle get bodyLarge => GoogleFonts.inter(
-    fontSize: 15,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get bodyLarge =>
+      GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w400);
 
-  static TextStyle get bodyMedium => GoogleFonts.inter(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
-  );
+  static TextStyle get bodyMedium =>
+      GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400);
 
-  static TextStyle get bodySmall => GoogleFonts.inter(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textHint,
-  );
+  static TextStyle get bodySmall =>
+      GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400);
 
   static TextStyle get labelLarge => GoogleFonts.inter(
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     letterSpacing: 0.1,
   );
 
   static TextStyle get labelSmall => GoogleFonts.inter(
     fontSize: 11,
     fontWeight: FontWeight.w500,
-    color: AppColors.textHint,
     letterSpacing: 0.5,
   );
 
-  static TextStyle get caption => GoogleFonts.inter(
-    fontSize: 11,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textHint,
-  );
+  static TextStyle get caption =>
+      GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w400);
 
   static TextStyle get button => GoogleFonts.outfit(
     fontSize: 15,
@@ -129,17 +120,11 @@ class AppTextStyles {
     letterSpacing: 0.3,
   );
 
-  static TextStyle get statValue => GoogleFonts.outfit(
-    fontSize: 28,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get statValue =>
+      GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.w700);
 
-  static TextStyle get statLabel => GoogleFonts.inter(
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textSecondary,
-  );
+  static TextStyle get statLabel =>
+      GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500);
 }
 
 // ── Spacing ────────────────────────────────────────────────────────────────────
@@ -219,17 +204,37 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.background,
       textTheme: GoogleFonts.interTextTheme().copyWith(
-        displayLarge: AppTextStyles.displayLarge,
-        displayMedium: AppTextStyles.displayMedium,
-        headlineLarge: AppTextStyles.headlineLarge,
-        headlineMedium: AppTextStyles.headlineMedium,
-        headlineSmall: AppTextStyles.headlineSmall,
-        titleLarge: AppTextStyles.titleLarge,
-        bodyLarge: AppTextStyles.bodyLarge,
-        bodyMedium: AppTextStyles.bodyMedium,
-        bodySmall: AppTextStyles.bodySmall,
-        labelLarge: AppTextStyles.labelLarge,
-        labelSmall: AppTextStyles.labelSmall,
+        displayLarge: AppTextStyles.displayLarge.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        displayMedium: AppTextStyles.displayMedium.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        headlineLarge: AppTextStyles.headlineLarge.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        headlineMedium: AppTextStyles.headlineMedium.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        headlineSmall: AppTextStyles.headlineSmall.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        titleLarge: AppTextStyles.titleLarge.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        bodyLarge: AppTextStyles.bodyLarge.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        bodyMedium: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
+        bodySmall: AppTextStyles.bodySmall.copyWith(color: AppColors.textHint),
+        labelLarge: AppTextStyles.labelLarge.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        labelSmall: AppTextStyles.labelSmall.copyWith(
+          color: AppColors.textHint,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,

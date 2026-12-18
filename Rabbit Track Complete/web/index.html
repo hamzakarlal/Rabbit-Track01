@@ -18,7 +18,20 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Rabbit Track farm management.">
+  <meta name="theme-color" content="#153629">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #f4f0e8; }
+    #app-loading {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      background: #153629; color: #fcf9f3; font-family: system-ui, sans-serif;
+      text-align: center; z-index: 1;
+    }
+    #app-loading img { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 12px; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0d1b12; }
+    }
+  </style>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -33,6 +46,16 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="app-loading" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <strong>Rabbit Track</strong>
+    <span>Loading your farm…</span>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('app-loading')?.remove();
+    }, { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
