@@ -1,6 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../models/rabbit_model.dart';
 import '../../../providers/rabbit_provider.dart';
@@ -28,12 +33,51 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
   RabbitGender _gender = RabbitGender.male;
   DateTime _dob = DateTime.now().subtract(const Duration(days: 90));
   bool _loading = false;
+  Uint8List? _photoBytes;
+  String? _photoName;
+  String? _photoUrl;
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final file = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+      if (file == null) return;
+      if (await file.length() > 8 * 1024 * 1024) {
+        throw const FormatException('Please choose a photo under 8 MB.');
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photoBytes = bytes;
+        _photoName = file.name;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(e is FormatException ? e.message : 'Could not select a photo.'),
+      ));
+    }
+  }
+
+  Future<void> _choosePhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('Choose from gallery'), onTap: () => Navigator.pop(context, ImageSource.gallery)),
+          ListTile(leading: const Icon(Icons.camera_alt_outlined), title: const Text('Take a photo'), onTap: () => Navigator.pop(context, ImageSource.camera)),
+        ],
+      )),
+    );
+    if (source != null && mounted) await _pickPhoto(source);
+  }
 
   @override
   void initState() {
     super.initState();
     final r = widget.existingRabbit;
     if (r != null) {
+      _photoUrl = r.photoUrl;
       _earTagCtrl.text = r.earTag; _nameCtrl.text = r.name ?? '';
       _breedCtrl.text = r.breed; _colorCtrl.text = r.color ?? '';
       _weightCtrl.text = r.weight?.toString() ?? ''; _cageCtrl.text = r.cageNumber ?? '';
@@ -71,6 +115,23 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
       setState(() => _loading = false);
       return;
     }
+    if (_photoBytes != null) {
+      try {
+        final name = (_photoName ?? '').toLowerCase();
+        final extension = name.endsWith('.png') ? 'png' : name.endsWith('.webp') ? 'webp' : 'jpg';
+        final contentType = extension == 'jpg' ? 'image/jpeg' : 'image/$extension';
+        final rabbitFolder = widget.existingRabbit?.id ?? const Uuid().v4();
+        final photo = FirebaseStorage.instance.ref().child('farms/$farmId/rabbits/$rabbitFolder/${const Uuid().v4()}.$extension');
+        await photo.putData(_photoBytes!, SettableMetadata(contentType: contentType));
+        _photoUrl = await photo.getDownloadURL();
+        _photoBytes = null;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Photo upload failed. Please try again.')));
+        return;
+      }
+    }
     final old = widget.existingRabbit;
     final rabbit = RabbitModel(
       id: old?.id ?? '',
@@ -83,6 +144,7 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
       dateOfBirth: _dob,
       weight: double.tryParse(_weightCtrl.text),
       status: old?.status ?? RabbitStatus.active,
+      photoUrl: _photoUrl,
       cageNumber: _cageCtrl.text.trim().isEmpty ? null : _cageCtrl.text.trim(),
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       createdAt: old?.createdAt ?? DateTime.now(),
@@ -110,6 +172,22 @@ class _AddRabbitScreenState extends ConsumerState<AddRabbitScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Center(child: Column(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(width: 150, height: 120, child: _photoBytes != null
+                    ? Image.memory(_photoBytes!, fit: BoxFit.cover)
+                    : _photoUrl != null && _photoUrl!.startsWith('https://')
+                        ? Image.network(_photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.pets, size: 48))
+                        : _photoUrl != null && _photoUrl!.startsWith('assets/')
+                            ? Image.asset(_photoUrl!, fit: BoxFit.cover)
+                            : const Icon(Icons.add_a_photo_outlined, size: 48)),
+              ),
+              TextButton.icon(onPressed: _loading ? null : _choosePhoto, icon: const Icon(Icons.add_a_photo_outlined), label: Text(_photoBytes != null || _photoUrl != null ? 'Change rabbit photo' : 'Add rabbit photo')),
+              if (_photoBytes != null || _photoUrl != null)
+                TextButton(onPressed: _loading ? null : () => setState(() { _photoBytes = null; _photoName = null; _photoUrl = null; }), child: const Text('Remove photo')),
+            ])),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _earTagCtrl,
               decoration: const InputDecoration(

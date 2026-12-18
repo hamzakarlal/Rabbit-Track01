@@ -1,6 +1,1 @@
-{
-  "framework": null,
-  "installCommand": "",
-  "buildCommand": "bash 'Rabbit Track Complete/tools/vercel_build.sh'",
-  "outputDirectory": "Rabbit Track Complete/build/web"
-}
+{"framework":null,"installCommand":"","buildCommand":"echo Serving prebuilt Flutter web app","outputDirectory":"Rabbit Track Complete/deploy_web"}
