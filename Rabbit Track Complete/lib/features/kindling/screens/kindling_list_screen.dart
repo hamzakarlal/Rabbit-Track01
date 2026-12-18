@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,8 +15,8 @@ class KindlingListScreen extends ConsumerWidget {
     final kindlingsAsync = ref.watch(kindlingsStreamProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Kindling Records')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: journalAppBar(section: 'BREEDING REGISTER', title: const Text('Kindling Records')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add_kindling',
         onPressed: () => context.push('/kindling/add'),

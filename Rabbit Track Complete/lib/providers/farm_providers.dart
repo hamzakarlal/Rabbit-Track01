@@ -4,7 +4,9 @@ import '../models/health_model.dart';
 import '../models/feeding_model.dart';
 import '../models/sale_model.dart';
 import '../models/inventory_model.dart';
+import '../models/cage_model.dart';
 import '../repositories/breeding_repository.dart';
+import '../repositories/cage_repository.dart';
 import '../repositories/health_repository.dart';
 import '../repositories/farm_data_repository.dart';
 import '../features/auth/providers/auth_provider.dart';
@@ -24,6 +26,8 @@ final saleRepositoryProvider = Provider<SaleRepository>(
     (ref) => SaleRepository());
 final notificationRepositoryProvider = Provider<NotificationRepository>(
     (ref) => NotificationRepository());
+final cageRepositoryProvider = Provider<CageRepository>(
+    (ref) => CageRepository());
 
 // ── Stream Providers ────────────────────────────────────────────────────────────
 final breedingsStreamProvider = StreamProvider<List<BreedingModel>>((ref) {
@@ -115,6 +119,12 @@ final unreadNotificationCountProvider = StreamProvider<int>((ref) {
   return ref
       .watch(notificationRepositoryProvider)
       .unreadCountStream(farmId);
+});
+
+final cagesStreamProvider = StreamProvider<List<CageModel>>((ref) {
+  final farmId = ref.watch(currentFarmIdProvider);
+  if (farmId == null) return Stream.value([]);
+  return ref.watch(cageRepositoryProvider).cagesStream(farmId);
 });
 
 // ── Notifiers ────────────────────────────────────────────────────────────────────
@@ -243,6 +253,18 @@ class HealthNotifier extends StateNotifier<AsyncValue<void>> {
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
       return null;
+    }
+  }
+
+  Future<bool> updateVaccination(VaccinationModel vaccination) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.updateVaccination(vaccination);
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
     }
   }
 
@@ -465,4 +487,53 @@ final notificationNotifierProvider =
   final farmId = ref.watch(currentFarmIdProvider) ?? '';
   return NotificationNotifier(
       ref.watch(notificationRepositoryProvider), farmId);
+});
+
+class CageNotifier extends StateNotifier<AsyncValue<void>> {
+  final CageRepository _repo;
+  final String farmId;
+
+  CageNotifier(this._repo, this.farmId) : super(const AsyncValue.data(null));
+
+  Future<String?> addCage(CageModel cage) async {
+    state = const AsyncValue.loading();
+    try {
+      final id = await _repo.addCage(cage);
+      state = const AsyncValue.data(null);
+      return id;
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return null;
+    }
+  }
+
+  Future<bool> updateCage(CageModel cage) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.updateCage(cage);
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    }
+  }
+
+  Future<bool> deleteCage(String cageId) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.deleteCage(farmId, cageId);
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    }
+  }
+}
+
+final cageNotifierProvider =
+    StateNotifierProvider<CageNotifier, AsyncValue<void>>((ref) {
+  final farmId = ref.watch(currentFarmIdProvider) ?? '';
+  return CageNotifier(ref.watch(cageRepositoryProvider), farmId);
 });

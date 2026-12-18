@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +14,7 @@ class KindlingDetailScreen extends ConsumerWidget {
     final kindlingsAsync = ref.watch(kindlingsStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kindling Details')),
+      appBar: journalAppBar(section: 'BREEDING REGISTER', showBack: true, title: const Text('Kindling Details')),
       body: kindlingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),

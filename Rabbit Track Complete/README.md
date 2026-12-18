@@ -45,3 +45,15 @@ The dashboard uses staggered fade-and-rise entrances for financial summaries, ra
 
 Repository: https://github.com/hamzakarlal/Rabbit-Track01  
 Working branch: `codex/assignment-final-4`
+
+## Sample farm data
+
+After signing in and completing farm setup, the dashboard loads sample records
+for a new empty farm. You can also load them from Settings. The sample set
+covers rabbits, cages, breeding, kindling, health, vaccinations, feeding,
+expenses, inventory, sales and notifications. Loading again fills missing
+sample records and preserves edits to records that already exist.
+
+The data is written to the signed-in user's farm in Cloud Firestore. An
+internet connection and a working Firebase project are required. If loading
+fails partway through, use Settings to retry. Each completed group is retained.

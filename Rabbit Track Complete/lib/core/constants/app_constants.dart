@@ -3,6 +3,7 @@ class AppConstants {
   static const String usersCollection = 'users';
   static const String farmsCollection = 'farms';
   static const String rabbitsCollection = 'rabbits';
+  static const String cagesCollection = 'cages';
   static const String breedingCollection = 'breeding';
   static const String kindlingsCollection = 'kindlings';
   static const String healthRecordsCollection = 'healthRecords';

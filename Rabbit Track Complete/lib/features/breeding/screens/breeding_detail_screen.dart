@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -14,7 +15,7 @@ class BreedingDetailScreen extends ConsumerWidget {
     final breedingsAsync = ref.watch(breedingsStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Breeding Details')),
+      appBar: journalAppBar(section: 'BREEDING REGISTER', showBack: true, title: const Text('Breeding Details')),
       body: breedingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),

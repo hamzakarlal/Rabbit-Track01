@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,8 +24,8 @@ class BreedingListScreen extends ConsumerWidget {
     final breedingsAsync = ref.watch(breedingsStreamProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Breeding')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: journalAppBar(section: 'BREEDING REGISTER', subtitle: 'Pairings and expected kindling dates.', title: const Text('Breeding')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add_breeding',
         onPressed: () => context.push('/breeding/add'),

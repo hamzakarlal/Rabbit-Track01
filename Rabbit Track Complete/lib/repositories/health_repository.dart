@@ -63,11 +63,12 @@ class HealthRepository {
   ) async {
     final snap = await _healthCollection(farmId)
         .where('rabbitId', isEqualTo: rabbitId)
-        .orderBy('date', descending: true)
         .get();
-    return snap.docs
+    final list = snap.docs
         .map((d) => HealthRecordModel.fromMap(d.data(), d.id))
         .toList();
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
   }
 
   // ── Vaccinations ──────────────────────────────────────────────────────
@@ -99,17 +100,16 @@ class HealthRepository {
   }
 
   Stream<List<VaccinationModel>> upcomingVaccinationsStream(String farmId) {
-    final now = Timestamp.fromDate(DateTime.now());
-    final inSevenDays = Timestamp.fromDate(
-      DateTime.now().add(const Duration(days: 7)),
-    );
+    final cutoff = DateTime.now().add(const Duration(days: 14));
     return _vaccinationCollection(farmId)
-        .where('nextVaccinationDate', isGreaterThanOrEqualTo: now)
-        .where('nextVaccinationDate', isLessThanOrEqualTo: inSevenDays)
+        .orderBy('nextVaccinationDate')
         .snapshots()
         .map(
           (snap) => snap.docs
               .map((d) => VaccinationModel.fromMap(d.data(), d.id))
+              .where((v) =>
+                  v.nextVaccinationDate.isBefore(cutoff) &&
+                  (v.notes == null || !v.notes!.contains('[COMPLETED]')))
               .toList(),
         );
   }
@@ -120,10 +120,11 @@ class HealthRepository {
   ) async {
     final snap = await _vaccinationCollection(farmId)
         .where('rabbitId', isEqualTo: rabbitId)
-        .orderBy('dateAdministered', descending: true)
         .get();
-    return snap.docs
+    final list = snap.docs
         .map((d) => VaccinationModel.fromMap(d.data(), d.id))
         .toList();
+    list.sort((a, b) => b.dateAdministered.compareTo(a.dateAdministered));
+    return list;
   }
 }

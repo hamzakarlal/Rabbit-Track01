@@ -58,13 +58,14 @@ class BreedingRepository {
   Stream<List<BreedingModel>> activeBreedingsStream(String farmId) {
     return _breedingCollection(farmId)
         .where('status', isEqualTo: 'active')
-        .orderBy('expectedKindlingDate')
         .snapshots()
-        .map(
-          (snap) => snap.docs
+        .map((snap) {
+          final list = snap.docs
               .map((d) => BreedingModel.fromMap(d.data(), d.id))
-              .toList(),
-        );
+              .toList();
+          list.sort((a, b) => a.expectedKindlingDate.compareTo(b.expectedKindlingDate));
+          return list;
+        });
   }
 
   Future<List<BreedingModel>> getBreedingsForRabbit(

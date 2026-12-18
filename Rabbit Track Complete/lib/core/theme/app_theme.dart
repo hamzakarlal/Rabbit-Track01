@@ -6,10 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ── Color Palette ──────────────────────────────────────────────────────────────
 class AppColors {
   // Primary greens
-  static const Color primary = Color(0xFF2D6A4F);
-  static const Color primaryDark = Color(0xFF1B4332);
-  static const Color primaryLight = Color(0xFF52B788);
-  static const Color primarySurface = Color(0xFFD8F3DC);
+  static const Color primary = Color(0xFF244D3B);
+  static const Color primaryDark = Color(0xFF153629);
+  static const Color primaryLight = Color(0xFF71967A);
+  static const Color primarySurface = Color(0xFFDCE6D4);
 
   // Secondary accent
   static const Color accent = Color(0xFF74C69D);
@@ -18,26 +18,26 @@ class AppColors {
   static const Color accentAmber = Color(0xFFF4A261);
 
   // Semantic colors
-  static const Color success = Color(0xFF52B788);
+  static const Color success = Color(0xFF71967A);
   static const Color warning = Color(0xFFF4A261);
   static const Color error = Color(0xFFE63946);
   static const Color info = Color(0xFF4361EE);
 
   // Neutrals
-  static const Color background = Color(0xFFF8FAF8);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF1F8F2);
-  static const Color border = Color(0xFFDEEDE3);
-  static const Color divider = Color(0xFFE8F4EB);
+  static const Color background = Color(0xFFF4F0E8);
+  static const Color surface = Color(0xFFFCF9F3);
+  static const Color surfaceVariant = Color(0xFFECE9DF);
+  static const Color border = Color(0xFFE1DBCE);
+  static const Color divider = Color(0xFFE5DFD3);
 
   // Text
-  static const Color textPrimary = Color(0xFF1A2E22);
-  static const Color textSecondary = Color(0xFF4A6B55);
-  static const Color textHint = Color(0xFF8BA898);
-  static const Color textOnPrimary = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF24372C);
+  static const Color textSecondary = Color(0xFF586557);
+  static const Color textHint = Color(0xFF687565);
+  static const Color textOnPrimary = Color(0xFFFCF9F3);
 
   // Status colors
-  static const Color statusActive = Color(0xFF52B788);
+  static const Color statusActive = Color(0xFF71967A);
   static const Color statusSick = Color(0xFFE63946);
   static const Color statusPregnant = Color(0xFF9B5DE5);
   static const Color statusSold = Color(0xFF4361EE);
@@ -47,7 +47,7 @@ class AppColors {
 
   // Dark theme colors
   static const Color darkBackground = Color(0xFF0D1B12);
-  static const Color darkSurface = Color(0xFF1A2E22);
+  static const Color darkSurface = Color(0xFF24372C);
   static const Color darkSurfaceVariant = Color(0xFF243B2B);
   static const Color darkBorder = Color(0xFF2D4F38);
   static const Color darkTextPrimary = Color(0xFFE8F5EA);
@@ -55,112 +55,91 @@ class AppColors {
 
   // Chart colors
   static const List<Color> chartColors = [
-    Color(0xFF52B788),
+    Color(0xFF71967A),
     Color(0xFF4361EE),
     Color(0xFFF4A261),
     Color(0xFF9B5DE5),
     Color(0xFFE63946),
     Color(0xFF74C69D),
     Color(0xFFE76F51),
-    Color(0xFF2D6A4F),
+    Color(0xFF244D3B),
   ];
 }
 
 // ── Typography ─────────────────────────────────────────────────────────────────
 class AppTextStyles {
-  static TextStyle get displayLarge => GoogleFonts.outfit(
-        fontSize: 32,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-        letterSpacing: -0.5,
-      );
-
-  static TextStyle get displayMedium => GoogleFonts.outfit(
-        fontSize: 26,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-        letterSpacing: -0.3,
-      );
-
-  static TextStyle get headlineLarge => GoogleFonts.outfit(
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-      );
-
-  static TextStyle get headlineMedium => GoogleFonts.outfit(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      );
-
-  static TextStyle get headlineSmall => GoogleFonts.outfit(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      );
-
-  static TextStyle get titleLarge => GoogleFonts.outfit(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      );
+  static TextStyle get displayLarge => const TextStyle(
+    fontFamily: 'LibreBaskerville',
+    fontSize: 36,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+    height: 1.12,
+  );
+  static TextStyle get displayMedium => displayLarge.copyWith(fontSize: 30);
+  static TextStyle get headlineLarge => displayLarge.copyWith(fontSize: 26);
+  static TextStyle get headlineMedium => displayLarge.copyWith(fontSize: 22);
+  static TextStyle get headlineSmall => displayLarge.copyWith(fontSize: 19);
+  static TextStyle get titleLarge => GoogleFonts.inter(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
 
   static TextStyle get bodyLarge => GoogleFonts.inter(
-        fontSize: 15,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textPrimary,
-      );
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+  );
 
   static TextStyle get bodyMedium => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textSecondary,
-      );
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
 
   static TextStyle get bodySmall => GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textHint,
-      );
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textHint,
+  );
 
   static TextStyle get labelLarge => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-        letterSpacing: 0.1,
-      );
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+    letterSpacing: 0.1,
+  );
 
   static TextStyle get labelSmall => GoogleFonts.inter(
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-        color: AppColors.textHint,
-        letterSpacing: 0.5,
-      );
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textHint,
+    letterSpacing: 0.5,
+  );
 
   static TextStyle get caption => GoogleFonts.inter(
-        fontSize: 11,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textHint,
-      );
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textHint,
+  );
 
   static TextStyle get button => GoogleFonts.outfit(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.3,
-      );
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.3,
+  );
 
   static TextStyle get statValue => GoogleFonts.outfit(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-      );
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
 
   static TextStyle get statLabel => GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        color: AppColors.textSecondary,
-      );
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
 }
 
 // ── Spacing ────────────────────────────────────────────────────────────────────
@@ -189,33 +168,33 @@ class AppRadius {
 // ── Shadows ────────────────────────────────────────────────────────────────────
 class AppShadows {
   static List<BoxShadow> get card => [
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.08),
+      blurRadius: 8,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.04),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   static List<BoxShadow> get elevated => [
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.15),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.15),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
 
   static List<BoxShadow> get button => [
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.3),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ];
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.3),
+      blurRadius: 16,
+      offset: const Offset(0, 6),
+    ),
+  ];
 }
 
 // ── Theme ──────────────────────────────────────────────────────────────────────
@@ -253,7 +232,7 @@ class AppTheme {
         labelSmall: AppTextStyles.labelSmall,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 1,
@@ -304,8 +283,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceVariant,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,
@@ -345,8 +326,10 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return AppTextStyles.labelSmall
-                .copyWith(color: AppColors.primary, fontWeight: FontWeight.w600);
+            return AppTextStyles.labelSmall.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            );
           }
           return AppTextStyles.labelSmall;
         }),
@@ -382,8 +365,9 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.primaryDark,
-        contentTextStyle:
-            AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+        contentTextStyle: AppTextStyles.bodyMedium.copyWith(
+          color: Colors.white,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -437,27 +421,37 @@ class AppTheme {
         outline: AppColors.darkBorder,
       ),
       scaffoldBackgroundColor: AppColors.darkBackground,
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).copyWith(
-        displayLarge:
-            AppTextStyles.displayLarge.copyWith(color: AppColors.darkTextPrimary),
-        displayMedium:
-            AppTextStyles.displayMedium.copyWith(color: AppColors.darkTextPrimary),
-        headlineLarge:
-            AppTextStyles.headlineLarge.copyWith(color: AppColors.darkTextPrimary),
-        headlineMedium: AppTextStyles.headlineMedium
-            .copyWith(color: AppColors.darkTextPrimary),
-        bodyLarge:
-            AppTextStyles.bodyLarge.copyWith(color: AppColors.darkTextPrimary),
-        bodyMedium:
-            AppTextStyles.bodyMedium.copyWith(color: AppColors.darkTextSecondary),
-        bodySmall: AppTextStyles.bodySmall.copyWith(color: AppColors.darkTextSecondary),
-      ),
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme)
+          .copyWith(
+            displayLarge: AppTextStyles.displayLarge.copyWith(
+              color: AppColors.darkTextPrimary,
+            ),
+            displayMedium: AppTextStyles.displayMedium.copyWith(
+              color: AppColors.darkTextPrimary,
+            ),
+            headlineLarge: AppTextStyles.headlineLarge.copyWith(
+              color: AppColors.darkTextPrimary,
+            ),
+            headlineMedium: AppTextStyles.headlineMedium.copyWith(
+              color: AppColors.darkTextPrimary,
+            ),
+            bodyLarge: AppTextStyles.bodyLarge.copyWith(
+              color: AppColors.darkTextPrimary,
+            ),
+            bodyMedium: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.darkTextSecondary,
+            ),
+            bodySmall: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.darkTextSecondary,
+            ),
+          ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.darkSurface,
         foregroundColor: AppColors.darkTextPrimary,
         elevation: 0,
-        titleTextStyle: AppTextStyles.headlineMedium
-            .copyWith(color: AppColors.darkTextPrimary),
+        titleTextStyle: AppTextStyles.headlineMedium.copyWith(
+          color: AppColors.darkTextPrimary,
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.darkSurface,
@@ -483,8 +477,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkSurfaceVariant,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,
@@ -497,10 +493,12 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.primaryLight, width: 2),
         ),
-        hintStyle:
-            AppTextStyles.bodyMedium.copyWith(color: AppColors.darkTextSecondary),
-        labelStyle:
-            AppTextStyles.bodyMedium.copyWith(color: AppColors.darkTextSecondary),
+        hintStyle: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.darkTextSecondary,
+        ),
+        labelStyle: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.darkTextSecondary,
+        ),
       ),
     );
   }
@@ -522,8 +520,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     state = theme == 'light'
         ? ThemeMode.light
         : theme == 'dark'
-            ? ThemeMode.dark
-            : ThemeMode.system;
+        ? ThemeMode.dark
+        : ThemeMode.system;
   }
 
   Future<void> setTheme(ThemeMode mode) async {
@@ -534,8 +532,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       mode == ThemeMode.light
           ? 'light'
           : mode == ThemeMode.dark
-              ? 'dark'
-              : 'system',
+          ? 'dark'
+          : 'system',
     );
   }
 }

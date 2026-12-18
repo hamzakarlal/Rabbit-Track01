@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,8 +15,8 @@ class HealthListScreen extends ConsumerWidget {
     final healthAsync = ref.watch(healthRecordsStreamProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Health Records')),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: journalAppBar(section: 'ANIMAL CARE', subtitle: 'Wellness, weight, and treatment history.', title: const Text('Health Records')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add_health',
         onPressed: () => context.push('/health/add'),

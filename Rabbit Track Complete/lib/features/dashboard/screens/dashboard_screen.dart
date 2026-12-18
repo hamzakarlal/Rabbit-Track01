@@ -1,675 +1,337 @@
-import 'package:fl_chart/fl_chart.dart';
-import 'package:animate_do/animate_do.dart';
+import '../../../widgets/farm_menu.dart';
+import '../../../widgets/farm_header_slider.dart';
+import 'dashboard_insights.dart';
+import 'farm_briefing.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/app_utils.dart';
-import '../../../features/auth/providers/auth_provider.dart';
-import '../../../models/rabbit_model.dart';
-import '../../../models/breeding_model.dart';
+import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/services/demo_seed_service.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../features/auth/providers/auth_provider.dart';
 import '../../../models/inventory_model.dart';
-import '../../../providers/rabbit_provider.dart';
+import '../../../models/rabbit_model.dart';
 import '../../../providers/farm_providers.dart';
+import '../../../providers/rabbit_provider.dart';
 import '../../../widgets/common_widgets.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final farm = ref.watch(currentFarmProvider).valueOrNull;
-    final user = ref.watch(currentUserProvider).valueOrNull;
-    final rabbits = ref.watch(rabbitsStreamProvider).valueOrNull ?? [];
-    final breedings = ref.watch(breedingsStreamProvider).valueOrNull ?? [];
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
 
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  String? _checkedFarm;
+  bool _showAllCare = false;
+
+  Future<void> _checkSamples(String farmId, List<RabbitModel> rabbits) async {
+    if (_checkedFarm == farmId) return;
+    _checkedFarm = farmId;
+    if (rabbits.isNotEmpty) return;
+    try {
+      final farm = await FirebaseFirestore.instance
+          .collection(AppConstants.farmsCollection)
+          .doc(farmId)
+          .get();
+      if (farm.exists && farm.data()?['seededDemoAt'] == null) {
+        await DemoSeedService.seedFarmData(farmId);
+      }
+    } catch (_) {
+      if (mounted) {
+        showErrorSnackbar(
+          context,
+          'Sample data could not be loaded. Retry in Settings.',
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final farm = ref.watch(currentFarmProvider).valueOrNull;
+    final farmId = ref.watch(currentFarmIdProvider);
+    final user = ref.watch(currentUserProvider).valueOrNull;
+    final rabbitState = ref.watch(rabbitsStreamProvider);
+    final rabbits = rabbitState.valueOrNull ?? [];
+    final cages = ref.watch(cagesStreamProvider).valueOrNull ?? [];
     final sales = ref.watch(salesStreamProvider).valueOrNull ?? [];
     final expenses = ref.watch(expensesStreamProvider).valueOrNull ?? [];
-    final inventory = ref.watch(inventoryStreamProvider).valueOrNull ?? [];
-    final vaccinations =
+    final sick = rabbits.where((r) => r.status == RabbitStatus.sick).length;
+    final breeding = ref.watch(activeBreedingsStreamProvider).valueOrNull ?? [];
+    final vaccines =
         ref.watch(upcomingVaccinationsStreamProvider).valueOrNull ?? [];
-
-    // Stats calculations
-    final totalRabbits = rabbits.length;
-    final bucks = rabbits.where((r) => r.gender == RabbitGender.male).length;
-    final does = rabbits.where((r) => r.gender == RabbitGender.female).length;
-    final pregnantDoes =
-        rabbits.where((r) => r.status == RabbitStatus.pregnant).length;
-    final sickRabbits =
-        rabbits.where((r) => r.status == RabbitStatus.sick).length;
-    final soldRabbits = rabbits.where((r) => r.status == RabbitStatus.sold).length;
-    final activeBreedings = breedings
-        .where((b) => b.status == BreedingStatus.active)
-        .length;
-
-    final now = DateTime.now();
-    final thisMonthSales = sales
-        .where((s) =>
-            s.saleDate.year == now.year && s.saleDate.month == now.month)
-        .fold(0.0, (sum, s) => sum + s.totalPrice);
-    final thisMonthExpenses = expenses
-        .where((e) =>
-            e.date.year == now.year && e.date.month == now.month)
-        .fold(0.0, (sum, e) => sum + e.amount);
-    final totalRevenue = sales.fold(0.0, (sum, s) => sum + s.totalPrice);
-    final totalExpenses = expenses.fold(0.0, (sum, e) => sum + e.amount);
-    final profit = totalRevenue - totalExpenses;
-
-    final lowStockItems = inventory
-        .where((i) => i.stockStatus == StockStatus.lowStock)
-        .length;
-
+    final inventory = ref.watch(inventoryStreamProvider).valueOrNull ?? [];
+    final unread = ref.watch(unreadNotificationCountProvider).valueOrNull ?? 0;
+    if (farmId != null && farmId.isNotEmpty && rabbitState.hasValue) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkSamples(farmId, rabbits);
+      });
+    }
+    final firstName = (user?.fullName.trim().isNotEmpty ?? false)
+        ? user!.fullName.trim().split(RegExp(r'\s+')).first
+        : 'Farmer';
+    final farmName = farm?.farmName ?? 'Rabbit Track';
+    final lowStock = inventory
+        .where(
+          (i) =>
+              i.stockStatus == StockStatus.lowStock ||
+              i.stockStatus == StockStatus.outOfStock,
+        )
+        .toList();
+    final care = <_CareItem>[
+      if (sick > 0)
+        _CareItem(
+          Icons.health_and_safety_outlined,
+          '$sick sick rabbits',
+          'Review health records',
+          'Attention',
+          '/health',
+        ),
+      for (final v in vaccines)
+        _CareItem(
+          Icons.vaccines_outlined,
+          '${v.rabbitTag} vaccination',
+          v.vaccineName,
+          'Due soon',
+          '/vaccination',
+        ),
+      for (final i in lowStock)
+        _CareItem(
+          Icons.inventory_2_outlined,
+          '${i.name} running low',
+          '${i.quantity} ${i.unit} remaining',
+          'Low',
+          '/inventory',
+        ),
+      for (final b in breeding)
+        _CareItem(
+          Icons.favorite_border,
+          '${b.doeTag} kindling',
+          DateFormat('MMM d').format(b.expectedKindlingDate),
+          'Upcoming',
+          '/breeding',
+        ),
+    ];
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          // App Bar
-          SliverAppBar(
-            expandedHeight: 150,
-            floating: true,
-            snap: true,
-            backgroundColor: AppColors.primaryDark,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF1B4332), Color(0xFF2D6A4F)],
-                  ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primaryDark, AppColors.primary],
                 ),
-                padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Good ${_greeting()}, ${user?.fullName.split(' ').first ?? 'Farmer'}! 👋',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              farm?.farmName ?? 'My Farm',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            IconButton(
-                              tooltip: 'Farm weather',
-                              onPressed: () => context.push('/weather'),
-                              icon: const Icon(Icons.cloud_outlined, color: Colors.white70),
-                            ),
-                            IconButton(
-                              onPressed: () => context.go('/notifications'),
-                              icon: const Icon(
-                                Icons.notifications_outlined,
-                                color: Colors.white70,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => context.go('/profile'),
-                              child: CircleAvatar(
-                                radius: 18,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.2),
-                                child: Text(
-                                  (user?.fullName.isNotEmpty == true
-                                          ? user!.fullName[0]
-                                          : 'F')
-                                      .toUpperCase(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                borderRadius: BorderRadius.circular(16),
               ),
-            ),
-          ),
-
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(
                 children: [
-                  // Quick Stats Row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FadeInUp(
-                          duration: const Duration(milliseconds: 420),
-                          child: _FinancialMiniCard(
-                            label: 'This Month Revenue',
-                            value: AppUtils.formatCurrency(thisMonthSales),
-                            icon: Icons.trending_up,
-                            color: AppColors.success,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FadeInUp(
-                          delay: const Duration(milliseconds: 90),
-                          duration: const Duration(milliseconds: 420),
-                          child: _FinancialMiniCard(
-                            label: 'This Month Expenses',
-                            value: AppUtils.formatCurrency(thisMonthExpenses),
-                            icon: Icons.trending_down,
-                            color: AppColors.warning,
-                          ),
-                        ),
-                      ),
-                    ],
+                  IconButton(
+                    tooltip: 'Open menu',
+                    onPressed: () => openFarmMenu(context),
+                    icon: const Icon(Icons.menu, color: Colors.white),
                   ),
-                  const SizedBox(height: 12),
-                  FadeInUp(
-                    delay: const Duration(milliseconds: 160),
-                    duration: const Duration(milliseconds: 420),
-                    child: _FinancialMiniCard(
-                      label: 'Net Profit (All Time)',
-                      value: AppUtils.formatCurrency(profit),
-                      icon: profit >= 0
-                          ? Icons.account_balance_wallet
-                          : Icons.warning_amber,
-                      color:
-                          profit >= 0 ? AppColors.success : AppColors.error,
-                      isWide: true,
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      farmName.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                   ),
-
-                  const SizedBox(height: 20),
-
-                  // Rabbit Stats
-                  const SectionHeader(title: 'Rabbit Overview'),
-                  const SizedBox(height: 12),
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.1,
-                    children: [
-                      FadeInUp(
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Total',
-                          value: '$totalRabbits',
-                          icon: Icons.pets,
-                          color: AppColors.primary,
-                          compact: true,
-                          onTap: () => context.go('/rabbits'),
-                        ),
+                  IconButton(
+                    tooltip: 'Notifications',
+                    onPressed: () => context.go('/notifications'),
+                    icon: Badge(
+                      isLabelVisible: unread > 0,
+                      child: const Icon(
+                        Icons.notifications_none,
+                        color: Colors.white,
                       ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 50),
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Bucks',
-                          value: '$bucks',
-                          icon: Icons.male,
-                          color: AppColors.info,
-                          compact: true,
-                        ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 100),
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Does',
-                          value: '$does',
-                          icon: Icons.female,
-                          color: AppColors.accentOrange,
-                          compact: true,
-                        ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 150),
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Pregnant',
-                          value: '$pregnantDoes',
-                          icon: Icons.favorite,
-                          color: AppColors.statusPregnant,
-                          compact: true,
-                          onTap: () => context.go('/breeding'),
-                        ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 200),
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Sick',
-                          value: '$sickRabbits',
-                          icon: Icons.local_hospital_outlined,
-                          color: AppColors.error,
-                          compact: true,
-                          onTap: () => context.go('/health'),
-                        ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 250),
-                        duration: const Duration(milliseconds: 380),
-                        child: StatCard(
-                          label: 'Sold',
-                          value: '$soldRabbits',
-                          icon: Icons.sell_outlined,
-                          color: AppColors.statusSold,
-                          compact: true,
-                          onTap: () => context.go('/sales'),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-
-                  const SizedBox(height: 20),
-
-                  // Active Alerts
-                  if (sickRabbits > 0 || lowStockItems > 0 || vaccinations.isNotEmpty || activeBreedings > 0) ...[
-                    const SectionHeader(title: 'Active Alerts'),
-                    const SizedBox(height: 10),
-                    if (sickRabbits > 0)
-                      _AlertTile(
-                        icon: Icons.local_hospital,
-                        color: AppColors.error,
-                        title: '$sickRabbits sick rabbit${sickRabbits > 1 ? 's' : ''}',
-                        subtitle: 'Requires immediate attention',
-                        onTap: () => context.go('/health'),
-                      ),
-                    if (lowStockItems > 0)
-                      _AlertTile(
-                        icon: Icons.inventory_2,
-                        color: AppColors.warning,
-                        title: '$lowStockItems low stock item${lowStockItems > 1 ? 's' : ''}',
-                        subtitle: 'Inventory running low',
-                        onTap: () => context.go('/inventory'),
-                      ),
-                    if (vaccinations.isNotEmpty)
-                      _AlertTile(
-                        icon: Icons.vaccines,
-                        color: AppColors.info,
-                        title: '${vaccinations.length} upcoming vaccination${vaccinations.length > 1 ? 's' : ''}',
-                        subtitle: 'Due within next 7 days',
-                        onTap: () => context.go('/vaccination'),
-                      ),
-                    if (activeBreedings > 0)
-                      _AlertTile(
-                        icon: Icons.favorite,
-                        color: AppColors.statusPregnant,
-                        title: '$activeBreedings active pregnanc${activeBreedings > 1 ? 'ies' : 'y'}',
-                        subtitle: 'Monitor upcoming kindlings',
-                        onTap: () => context.go('/breeding'),
-                      ),
-                    const SizedBox(height: 8),
-                  ],
-
-                  // Quick Actions
-                  const SectionHeader(title: 'Quick Actions'),
-                  const SizedBox(height: 12),
-                  _QuickActionsGrid(),
-
-                  const SizedBox(height: 20),
-
-                  // Population Chart
-                  const SectionHeader(title: 'Population by Status'),
-                  const SizedBox(height: 12),
-                  _PopulationChart(rabbits: rabbits),
-
-                  const SizedBox(height: 100),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 18),
+            Text(
+              DateFormat('EEEE / MMMM d').format(DateTime.now()).toUpperCase(),
+              style: AppTextStyles.labelSmall.copyWith(letterSpacing: 1.4),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Good ${_greeting()}, $firstName.',
+              style: AppTextStyles.displayMedium,
+            ),
+            const SizedBox(height: 5),
+            Text(
+              "Here's what needs your attention today.",
+              style: AppTextStyles.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            FarmHeaderSlider(
+              farmName: farmName,
+              location: farm?.location ?? '',
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _Stat(
+                  'Rabbits',
+                  rabbits.length,
+                  Icons.pets_rounded,
+                  const Color(0xFFEAD6C2),
+                  '/rabbits',
+                ),
+                const SizedBox(width: 8),
+                _Stat(
+                  'Hutches',
+                  cages.length,
+                  Icons.home_work_rounded,
+                  const Color(0xFFD4E1F5),
+                  '/cages',
+                ),
+                const SizedBox(width: 8),
+                _Stat(
+                  'Breeding',
+                  breeding.length,
+                  Icons.favorite_rounded,
+                  const Color(0xFFEAD3E2),
+                  '/breeding',
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            FarmBriefing(
+              rabbits: rabbits.length,
+              housing: cages.length,
+              breeding: breeding.length,
+              careItems: care.length,
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    "Today’s care",
+                    style: AppTextStyles.headlineLarge,
+                  ),
+                ),
+                if (care.length > 3)
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => _showAllCare = !_showAllCare),
+                    child: Text(_showAllCare ? 'Show less' : 'View all'),
+                  ),
+              ],
+            ),
+            if (care.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'No upcoming care items.',
+                  style: AppTextStyles.bodyMedium,
+                ),
+              ),
+            for (final item in _showAllCare ? care : care.take(3)) ...[
+              _CareTile(item: item),
+              const SizedBox(height: 8),
+            ],
+            DashboardInsights(
+              rabbits: rabbits,
+              sales: sales,
+              expenses: expenses,
+              activeBreedings: breeding.length,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'morning';
-    if (hour < 17) return 'afternoon';
-    return 'evening';
+    return hour < 12
+        ? 'morning'
+        : hour < 17
+        ? 'afternoon'
+        : 'evening';
   }
 }
 
-class _FinancialMiniCard extends StatelessWidget {
+class _Stat extends StatelessWidget {
   final String label;
-  final String value;
+  final int value;
   final IconData icon;
   final Color color;
-  final bool isWide;
-
-  const _FinancialMiniCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.isWide = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: isWide
-          ? Row(
-              children: [
-                Icon(icon, color: color, size: 24),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(value,
-                        style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: color)),
-                    Text(label, style: AppTextStyles.bodySmall),
-                  ],
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: color, size: 20),
-                const SizedBox(height: 8),
-                Text(value,
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: color)),
-                Text(label,
-                    style: AppTextStyles.bodySmall, maxLines: 2),
-              ],
-            ),
-    );
-  }
-}
-
-class _AlertTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _AlertTile({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: AppTextStyles.titleLarge
-                          .copyWith(fontSize: 14)),
-                  Text(subtitle, style: AppTextStyles.bodySmall),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: color, size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionsGrid extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final actions = [
-      _QuickAction(icon: Icons.add_circle_outline, label: 'Add Rabbit', path: '/rabbits/add'),
-      _QuickAction(icon: Icons.favorite_outline, label: 'Record Breeding', path: '/breeding/add'),
-      _QuickAction(icon: Icons.child_care_outlined, label: 'Record Kindling', path: '/kindling/add'),
-      _QuickAction(icon: Icons.medical_services_outlined, label: 'Health Record', path: '/health/add'),
-      _QuickAction(icon: Icons.vaccines_outlined, label: 'Vaccination', path: '/vaccination/add'),
-      _QuickAction(icon: Icons.restaurant_outlined, label: 'Record Feeding', path: '/feeding/add'),
-      _QuickAction(icon: Icons.receipt_outlined, label: 'Add Expense', path: '/expenses/add'),
-      _QuickAction(icon: Icons.inventory_2_outlined, label: 'Add Inventory', path: '/inventory/add'),
-      _QuickAction(icon: Icons.sell_outlined, label: 'Record Sale', path: '/sales/add'),
-    ];
-
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 3,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.0,
-      children: List.generate(actions.length, (index) {
-        final action = actions[index];
-        return FadeInUp(
-          delay: Duration(milliseconds: 35 * index),
-          duration: const Duration(milliseconds: 360),
-          child: GestureDetector(
-            onTap: () => context.go(action.path),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: AppColors.border),
-                boxShadow: AppShadows.card,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(action.icon, color: AppColors.primary, size: 26),
-                  const SizedBox(height: 6),
-                  Text(
-                    action.label,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class _QuickAction {
-  final IconData icon;
-  final String label;
   final String path;
-  const _QuickAction({required this.icon, required this.label, required this.path});
-}
-
-class _PopulationChart extends StatelessWidget {
-  final List<RabbitModel> rabbits;
-
-  const _PopulationChart({required this.rabbits});
+  const _Stat(this.label, this.value, this.icon, this.color, this.path);
 
   @override
-  Widget build(BuildContext context) {
-    final statuses = {
-      'Active': rabbits.where((r) => r.status == RabbitStatus.active).length,
-      'Pregnant': rabbits.where((r) => r.status == RabbitStatus.pregnant).length,
-      'Sick': rabbits.where((r) => r.status == RabbitStatus.sick).length,
-      'Sold': rabbits.where((r) => r.status == RabbitStatus.sold).length,
-      'Deceased': rabbits.where((r) => r.status == RabbitStatus.deceased).length,
-    };
-
-    final hasData = statuses.values.any((v) => v > 0);
-
-    if (!hasData) {
-      return Container(
-        height: 180,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        child: const Center(
+  Widget build(BuildContext context) => Expanded(
+    child: Material(
+      color: color,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.go(path),
+        child: Container(
+          padding: const EdgeInsets.all(12),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.bar_chart, size: 40, color: AppColors.textHint),
-              SizedBox(height: 8),
-              Text('No data yet', style: TextStyle(color: AppColors.textHint)),
+              Icon(icon, color: AppColors.textPrimary, size: 21),
+              const SizedBox(height: 5),
+              Text('$value', style: AppTextStyles.headlineLarge),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: AppTextStyles.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         ),
-      );
-    }
-
-    final colors = [
-      AppColors.success,
-      AppColors.statusPregnant,
-      AppColors.error,
-      AppColors.statusSold,
-      AppColors.statusDeceased,
-    ];
-
-    final sections = statuses.entries.where((e) => e.value > 0).toList();
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 140,
-            height: 140,
-            child: PieChart(
-              PieChartData(
-                sections: List.generate(sections.length, (i) {
-                  final entry = sections[i];
-                  final color = colors[statuses.keys.toList().indexOf(entry.key)];
-                  return PieChartSectionData(
-                    value: entry.value.toDouble(),
-                    color: color,
-                    title: '${entry.value}',
-                    radius: 50,
-                    titleStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  );
-                }),
-                sectionsSpace: 2,
-                centerSpaceRadius: 20,
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: List.generate(sections.length, (i) {
-                final entry = sections[i];
-                final color = colors[statuses.keys.toList().indexOf(entry.key)];
-                final pct = rabbits.isEmpty
-                    ? 0.0
-                    : (entry.value / rabbits.length * 100);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          entry.key,
-                          style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.textPrimary),
-                        ),
-                      ),
-                      Text(
-                        '${entry.value} (${pct.toStringAsFixed(0)}%)',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: color,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ),
-          ),
-        ],
+    ),
+  );
+}
+
+class _CareItem {
+  final IconData icon;
+  final String title, subtitle, badge, path;
+  const _CareItem(this.icon, this.title, this.subtitle, this.badge, this.path);
+}
+
+class _CareTile extends StatelessWidget {
+  final _CareItem item;
+  const _CareTile({required this.item});
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ListTile(
+      onTap: () => context.go(item.path),
+      leading: CircleAvatar(
+        backgroundColor: AppColors.primarySurface,
+        child: Icon(item.icon, color: AppColors.primary, size: 20),
       ),
-    );
-  }
+      title: Text(item.title, style: AppTextStyles.titleLarge),
+      subtitle: Text(item.subtitle, style: AppTextStyles.bodySmall),
+      trailing: Text(item.badge, style: AppTextStyles.labelSmall),
+    ),
+  );
 }

@@ -1,3 +1,4 @@
+import '../../../widgets/journal_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -71,7 +72,7 @@ class _AddHealthRecordScreenState extends ConsumerState<AddHealthRecordScreen> {
     final rabbits = rabbitsAsync.valueOrNull ?? [];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Health Record')),
+      appBar: journalAppBar(section: 'ANIMAL CARE', showBack: true, title: const Text('Add Health Record')),
       body: Form(
         key: _formKey,
         child: ListView(

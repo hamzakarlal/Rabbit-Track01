@@ -1,3 +1,7 @@
+import '../../features/home/screens/farm_hub_screen.dart';
+import '../../features/finance/screens/finance_screen.dart';
+import '../../features/assistant/screens/farm_assistants_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +15,7 @@ import '../../features/auth/providers/auth_provider.dart';
 import '../../features/home/screens/home_shell.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/weather_screen.dart';
+import '../../features/cages/screens/cages_screen.dart';
 import '../../features/rabbits/screens/rabbits_list_screen.dart';
 import '../../features/rabbits/screens/add_rabbit_screen.dart';
 import '../../features/rabbits/screens/rabbit_detail_screen.dart';
@@ -114,7 +119,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/',
             builder: (context, state) => const DashboardScreen(),
           ),
-          GoRoute(path: '/weather', builder: (context, state) => const WeatherScreen()),
+          GoRoute(
+            path: '/farm',
+            builder: (context, state) => const FarmHubScreen(),
+          ),
+          GoRoute(
+            path: '/finance',
+            builder: (context, state) => const FinanceScreen(),
+          ),
+          GoRoute(
+            path: '/assistant',
+            builder: (context, state) => const FarmAssistantsScreen(),
+          ),
+          GoRoute(
+            path: '/weather',
+            builder: (context, state) => const WeatherScreen(),
+          ),
+          GoRoute(
+            path: '/cages',
+            builder: (context, state) => const CagesScreen(),
+          ),
           GoRoute(
             path: '/rabbits',
             builder: (context, state) => const RabbitsListScreen(),
@@ -123,7 +147,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'add',
                 builder: (context, state) {
                   final extra = state.extra;
-                  if (extra is RabbitModel) return AddRabbitScreen(existingRabbit: extra);
+                  if (extra is RabbitModel)
+                    return AddRabbitScreen(existingRabbit: extra);
                   final data = extra as Map<String, dynamic>?;
                   return AddRabbitScreen(parentId: data?['parentId']);
                 },

@@ -1,132 +1,192 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
-
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    );
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
-    _controller.forward();
-    _navigate();
-  }
-
-  Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 2500));
-    if (!mounted) return;
-
-    final authState = ref.read(authStateProvider);
-    authState.when(
-      data: (user) {
-        if (user != null) {
-          context.go('/');
-        } else {
-          context.go('/auth/login');
-        }
-      },
-      loading: () => context.go('/auth/login'),
-      error: (_, _) => context.go('/auth/login'),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _SplashScreenState extends ConsumerState<SplashScreen> {
+  int _page = 0;
+  bool _redirecting = false;
+  static const _titles = [
+    'Rabbit Track',
+    'Know every rabbit.',
+    'Find your farm rhythm.',
+    'See how you’re growing.',
+  ];
+  static const _images = [
+    'assets/images/rabbit_rex.png',
+    'assets/images/rabbit_lop.png',
+    'assets/images/cage_hutch.jpg',
+    'assets/images/rabbit_white.png',
+  ];
+  static const _descriptions = [
+    'Good records. Better care.',
+    'From first check-in to full-grown, keep the details that matter close.',
+    'Make space for good care with housing, feeding, and health in one place.',
+    'Small notes add up. Turn your records into a clearer picture of your farm.',
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authStateProvider);
+    if (auth.valueOrNull != null && !_redirecting) {
+      _redirecting = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/');
+      });
+    }
+    final intro = _page == 0;
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1B4332), Color(0xFF2D6A4F), Color(0xFF40916C)],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 110,
-                      height: 110,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          width: 2,
+      backgroundColor: intro ? AppColors.primaryDark : AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 40,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: intro
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (intro) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySurface,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
+                            Icons.pets,
+                            color: AppColors.primaryDark,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'THE SMALL FARM JOURNAL',
+                          style: TextStyle(
+                            color: Color(0xFFDCE6D4),
+                            fontSize: 10,
+                            letterSpacing: 1.7,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          _titles[_page],
+                          style: AppTextStyles.displayLarge.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          _descriptions[_page],
+                          style: const TextStyle(
+                            color: Color(0xFFDCE6D4),
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ] else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'RABBIT TRACK',
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  letterSpacing: 1.4,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => context.go('/auth/login'),
+                              child: const Text('Skip'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          _images[_page],
+                          height: intro ? 260 : 280,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
                         ),
                       ),
-                      child: const Center(
+                      if (!intro) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          '0$_page / 03  ·  GETTING STARTED',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _titles[_page],
+                          style: AppTextStyles.displayMedium,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          _descriptions[_page],
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: intro
+                              ? FilledButton.styleFrom(
+                                  backgroundColor: AppColors.primarySurface,
+                                  foregroundColor: AppColors.primaryDark,
+                                )
+                              : null,
+                          onPressed: () {
+                            if (_page < 3) {
+                              setState(() => _page++);
+                            } else {
+                              context.go('/auth/register');
+                            }
+                          },
+                          child: Text(
+                            intro
+                                ? 'Get started  →'
+                                : _page == 3
+                                ? 'Create account  →'
+                                : 'Continue  →',
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => context.go('/auth/login'),
                         child: Text(
-                          '🐇',
-                          style: TextStyle(fontSize: 56),
+                          intro
+                              ? 'Sign in'
+                              : 'Already have an account? Sign in',
+                          style: TextStyle(
+                            color: intro
+                                ? AppColors.primarySurface
+                                : AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 28),
-                    const Text(
-                      'Rabbit Track',
-                      style: TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Track. Breed. Grow.',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withValues(alpha: 0.8),
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 80),
-                    SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
