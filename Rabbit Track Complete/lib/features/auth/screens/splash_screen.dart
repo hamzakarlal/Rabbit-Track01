@@ -46,7 +46,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final intro = _page == 0;
     final darkIntro = intro && !kIsWeb;
     return Scaffold(
-      backgroundColor: darkIntro ? AppColors.primaryDark : AppColors.background,
+      backgroundColor: darkIntro
+          ? AppColors.primaryDark
+          : intro
+              ? const Color(0xFFDCE8D5)
+              : AppColors.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
