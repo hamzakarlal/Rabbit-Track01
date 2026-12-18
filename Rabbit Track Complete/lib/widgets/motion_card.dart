@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
-
 class MotionCard extends StatefulWidget {
   final Widget child;
   final VoidCallback onTap;
@@ -39,13 +37,10 @@ class _MotionCardState extends State<MotionCard> {
         duration: reduce ? Duration.zero : const Duration(milliseconds: 160),
         curve: Curves.easeOutCubic,
         child: Material(
-          color: widget.color == null
-              ? Theme.of(context).cardTheme.color ??
-                    Theme.of(context).colorScheme.surface
-              : AppColors.surfaceFor(
-                  widget.color!,
-                  Theme.of(context).brightness,
-                ),
+          color:
+              widget.color ??
+              Theme.of(context).cardTheme.color ??
+              Theme.of(context).colorScheme.surface,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(

@@ -284,7 +284,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: Material(
-      color: AppColors.surfaceFor(color, Theme.of(context).brightness),
+      color: color,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -294,11 +294,7 @@ class _Stat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                icon,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 21,
-              ),
+              Icon(icon, color: AppColors.textPrimary, size: 21),
               const SizedBox(height: 5),
               Text('$value', style: AppTextStyles.headlineLarge),
               const SizedBox(height: 2),

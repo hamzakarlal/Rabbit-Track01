@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,8 +44,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       });
     }
     final intro = _page == 0;
+    final darkIntro = intro && !kIsWeb;
     return Scaffold(
-      backgroundColor: intro ? AppColors.primaryDark : AppColors.background,
+      backgroundColor: darkIntro ? AppColors.primaryDark : AppColors.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -76,10 +78,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'THE SMALL FARM JOURNAL',
                           style: TextStyle(
-                            color: Color(0xFFDCE6D4),
+                            color: darkIntro
+                                ? AppColors.primarySurface
+                                : AppColors.textSecondary,
                             fontSize: 10,
                             letterSpacing: 1.7,
                           ),
@@ -88,13 +92,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         Text(
                           _titles[_page],
                           style: AppTextStyles.displayLarge.copyWith(
-                            color: Colors.white,
+                            color: darkIntro
+                                ? Colors.white
+                                : AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           _descriptions[_page],
-                          style: const TextStyle(
-                            color: Color(0xFFDCE6D4),
+                          style: TextStyle(
+                            color: darkIntro
+                                ? AppColors.primarySurface
+                                : AppColors.textSecondary,
                             fontSize: 14,
                           ),
                         ),
@@ -179,7 +187,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                               ? 'Sign in'
                               : 'Already have an account? Sign in',
                           style: TextStyle(
-                            color: intro
+                            color: darkIntro
                                 ? AppColors.primarySurface
                                 : AppColors.primary,
                           ),

@@ -1,5 +1,7 @@
 import '../../../widgets/journal_app_bar.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,7 +75,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = ref.watch(currentUserProvider).valueOrNull;
 
     return Scaffold(
-      appBar: journalAppBar(section: 'OWNER SETTINGS', title: const Text('Settings')),
+      appBar: journalAppBar(
+        section: 'OWNER SETTINGS',
+        title: const Text('Settings'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -86,7 +91,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text('Choose the display theme'),
                 ),
                 RadioListTile<ThemeMode>(
-                  title: const Text('System default'),
+                  title: Text(
+                    kIsWeb ? 'Farm default (light)' : 'System default',
+                  ),
                   value: ThemeMode.system,
                   groupValue: mode,
                   onChanged: (v) =>
@@ -116,8 +123,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Weather Location Preference',
-                      style: AppTextStyles.titleLarge),
+                  Text(
+                    'Weather Location Preference',
+                    style: AppTextStyles.titleLarge,
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -173,8 +182,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const Divider(),
                 ListTile(
-                  leading:
-                      const Icon(Icons.logout_rounded, color: AppColors.error),
+                  leading: const Icon(
+                    Icons.logout_rounded,
+                    color: AppColors.error,
+                  ),
                   title: const Text(
                     'Sign Out',
                     style: TextStyle(

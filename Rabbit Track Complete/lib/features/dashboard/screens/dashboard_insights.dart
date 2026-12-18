@@ -110,9 +110,7 @@ class DashboardInsights extends StatelessWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_rounded,
-                  color: SectionPalette.assistant
-                      .forBrightness(Theme.of(context).brightness)
-                      .accent,
+                  color: SectionPalette.assistant.accent,
                 ),
               ],
             ),
@@ -174,9 +172,7 @@ class DashboardInsights extends StatelessWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_rounded,
-                  color: SectionPalette.finance
-                      .forBrightness(Theme.of(context).brightness)
-                      .accent,
+                  color: SectionPalette.finance.accent,
                 ),
               ],
             ),
@@ -258,13 +254,7 @@ class _ActionTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 22,
-            color: SectionPalette.forPath(path)
-                .forBrightness(Theme.of(context).brightness)
-                .accent,
-          ),
+          Icon(icon, size: 22, color: SectionPalette.forPath(path).accent),
           const SizedBox(width: 8),
           Expanded(child: Text(title, style: AppTextStyles.titleLarge)),
         ],

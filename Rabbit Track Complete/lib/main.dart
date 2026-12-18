@@ -78,7 +78,9 @@ class RabbitTrackApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: themeMode,
+      themeMode: kIsWeb && themeMode == ThemeMode.system
+          ? ThemeMode.light
+          : themeMode,
       routerConfig: router,
     );
   }
