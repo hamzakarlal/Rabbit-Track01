@@ -26,6 +26,41 @@ RABBITS = {
 }
 TEXTURE = {'front': (245, 850, 335, 975), 'black': (640, 750, 720, 835),
            'grey': (8, 660, 85, 745)}
+EARS = {
+    'front': [
+        [(402,844),(418,844),(426,881),(425,893),(409,895),(403,875)],
+        [(424,884),(431,863),(445,849),(451,851),(442,880),(438,896),(425,896)],
+    ],
+    'black': [[(579,753),(596,751),(598,761),(593,775),(582,780),(576,775)]],
+    'grey': [[(173,658),(201,659),(205,676),(207,688),(190,695),(177,685)]],
+}
+
+
+def split_ears(name, rgba, origin):
+    """Keep the original pixels, separating ears for a small spring motion."""
+    h, w = rgba.shape[:2]
+    x, y = origin
+    masks = []
+    for points in EARS[name]:
+        mask = np.zeros((h, w), np.uint8)
+        local = np.array([(px-x, py-y) for px, py in points], np.int32)
+        cv2.fillPoly(mask, [local], 255)
+        masks.append(cv2.GaussianBlur(mask, (5, 5), 1.1).astype(np.float32) / 255)
+    total = np.maximum(1, np.sum(masks, axis=0))
+    masks = [mask / total for mask in masks]
+    alpha = rgba[:, :, 3].astype(np.float32) / 255
+    ear_alphas = [alpha * mask for mask in masks]
+    remaining = np.ones_like(alpha)
+    for ear in ear_alphas:
+        remaining *= 1 - ear
+    body_alpha = np.clip(1 - (1-alpha) / np.maximum(remaining, 1e-6), 0, 1)
+    body = rgba.copy()
+    body[:, :, 3] = np.round(body_alpha * 255).astype(np.uint8)
+    cv2.imwrite(str(OUT / f'meadow_{name}_body.png'), body)
+    for i, ear in enumerate(ear_alphas, 1):
+        part = rgba.copy()
+        part[:, :, 3] = np.round(ear * 255).astype(np.uint8)
+        cv2.imwrite(str(OUT / f'meadow_{name}_ear_{i}.png'), part)
 
 
 def main():
@@ -66,6 +101,7 @@ def main():
         bx, by, bw, bh = cv2.boundingRect(alpha)
         rgba = np.dstack((crop, alpha))[by:by+bh, bx:bx+bw]
         cv2.imwrite(str(OUT / f'meadow_{name}.png'), rgba)
+        split_ears(name, rgba, (x0+bx, y0+by))
         full = np.zeros(image.shape[:2], np.uint8)
         full[y0:y1, x0:x1] = binary
         erase = cv2.dilate(full, np.ones((9, 9), np.uint8))
@@ -80,7 +116,7 @@ def main():
         repaired[y0:y1, x0:x1] += texture * blend[y0:y1, x0:x1, None] * .8
         background = np.clip(repaired, 0, 255).astype(np.uint8)
         print(name, (x0+bx, y0+by, bw, bh))
-    cv2.imwrite(str(OUT / 'meadow_scene.jpg'), background[125:1165],
+    cv2.imwrite(str(OUT / 'meadow_scene.jpg'), background[125:1288],
                 [cv2.IMWRITE_JPEG_QUALITY, 94])
 
 
