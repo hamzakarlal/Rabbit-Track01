@@ -108,7 +108,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Owner Details',
+            Text('OWNER DETAILS',
                 style: AppTextStyles.headlineSmall
                     .copyWith(color: AppColors.primary)),
             const SizedBox(height: 12),
@@ -131,7 +131,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Farm Details',
+            Text('FARM DETAILS',
                 style: AppTextStyles.headlineSmall
                     .copyWith(color: AppColors.primary)),
             const SizedBox(height: 12),

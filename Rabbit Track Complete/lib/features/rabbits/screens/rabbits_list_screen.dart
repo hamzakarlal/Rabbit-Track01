@@ -78,7 +78,7 @@ class _RabbitsListScreenState extends ConsumerState<RabbitsListScreen> {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               children: [
-                Text('Filter rabbits', style: AppTextStyles.displayMedium),
+                Text('FILTER RABBITS', style: AppTextStyles.displayMedium),
                 const SizedBox(height: 12),
                 Text('Status', style: AppTextStyles.titleLarge),
                 Wrap(
@@ -207,7 +207,7 @@ class _RabbitsListScreenState extends ConsumerState<RabbitsListScreen> {
                             ),
                           ],
                         ),
-                        Text('Rabbits', style: AppTextStyles.displayMedium),
+                        Text('RABBITS', style: AppTextStyles.displayMedium),
                         Text(
                           '${rabbits.length} stock records on file',
                           style: AppTextStyles.bodyMedium,

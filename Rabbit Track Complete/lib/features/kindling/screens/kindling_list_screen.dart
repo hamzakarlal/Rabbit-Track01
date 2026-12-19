@@ -31,7 +31,7 @@ class KindlingListScreen extends ConsumerWidget {
             return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.child_care_outlined, size: 72, color: AppColors.textHint.withValues(alpha: 0.4)),
               const SizedBox(height: 16),
-              Text('No kindling records', style: AppTextStyles.headlineSmall),
+              Text('NO KINDLING RECORDS', style: AppTextStyles.headlineSmall),
             ]));
           }
           return ListView.separated(

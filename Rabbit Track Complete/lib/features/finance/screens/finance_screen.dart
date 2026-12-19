@@ -152,7 +152,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         Row(
           children: [
             Expanded(
-              child: Text('Cash overview', style: AppTextStyles.headlineMedium),
+              child: Text('CASH OVERVIEW', style: AppTextStyles.headlineMedium),
             ),
             DropdownButton<int>(
               value: _months,
@@ -282,7 +282,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Finance tools', style: AppTextStyles.headlineMedium),
+        Text('FINANCE TOOLS', style: AppTextStyles.headlineMedium),
         for (final item in [
           (Icons.add_card_rounded, 'Record sale', '/sales/add'),
           (Icons.receipt_long_rounded, 'Add expense', '/expenses/add'),

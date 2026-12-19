@@ -117,7 +117,7 @@ class DashboardInsights extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        Text('Quick actions', style: AppTextStyles.headlineLarge),
+        Text('QUICK ACTIONS', style: AppTextStyles.headlineLarge),
         const SizedBox(height: 10),
         for (var i = 0; i < actions.length; i += 2)
           Padding(
@@ -160,7 +160,7 @@ class DashboardInsights extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Farm finances',
+                        'FARM FINANCES',
                         style: AppTextStyles.headlineMedium,
                       ),
                       Text(
@@ -203,7 +203,7 @@ class DashboardInsights extends StatelessWidget {
           path: '/reports',
         ),
         const SizedBox(height: 22),
-        Text('Rabbit overview', style: AppTextStyles.headlineLarge),
+        Text('RABBIT OVERVIEW', style: AppTextStyles.headlineLarge),
         Text(
           '$activeBreedings active breeding records',
           style: AppTextStyles.bodySmall,
@@ -228,7 +228,7 @@ class DashboardInsights extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
-        Text('Population by status', style: AppTextStyles.headlineLarge),
+        Text('POPULATION BY STATUS', style: AppTextStyles.headlineLarge),
         const SizedBox(height: 10),
         _PopulationBreakdown(rabbits: rabbits),
         const SizedBox(height: 22),
@@ -420,7 +420,7 @@ class _HerdPreviewState extends State<_HerdPreview> {
         Row(
           children: [
             Expanded(
-              child: Text('Herd preview', style: AppTextStyles.headlineLarge),
+              child: Text('HERD PREVIEW', style: AppTextStyles.headlineLarge),
             ),
             TextButton(
               onPressed: () => context.go('/rabbits'),

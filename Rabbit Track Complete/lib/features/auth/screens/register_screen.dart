@@ -105,7 +105,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Join Rabbit Track',
+                          Text('JOIN RABBIT TRACK',
                               style: AppTextStyles.headlineSmall),
                           Text('Set up your farm account',
                               style: AppTextStyles.bodySmall),

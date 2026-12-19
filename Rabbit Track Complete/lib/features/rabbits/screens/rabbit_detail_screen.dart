@@ -150,7 +150,7 @@ class RabbitDetailScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text('Rabbit record', style: AppTextStyles.headlineLarge),
+                Text('RABBIT RECORD', style: AppTextStyles.headlineLarge),
                 const SizedBox(height: 8),
                 Card(
                   child: ExpansionTile(

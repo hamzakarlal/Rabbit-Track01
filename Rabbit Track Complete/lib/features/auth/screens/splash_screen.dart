@@ -12,7 +12,47 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _introController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _introController.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) _introController.value = 1;
+  }
+
+  @override
+  void dispose() {
+    _introController.dispose();
+    super.dispose();
+  }
+
+  Widget _reveal(Widget child, {bool logo = false}) {
+    final animation = _introController.drive(CurveTween(
+      curve: logo ? const Interval(0, .65, curve: Curves.easeOutBack)
+          : const Interval(.15, 1, curve: Curves.easeOutCubic),
+    ));
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) => Opacity(
+        opacity: animation.value.clamp(0.0, 1.0).toDouble(),
+        child: logo
+            ? Transform.scale(scale: .7 + .3 * animation.value, child: child)
+            : Transform.translate(offset: Offset(0, 14 * (1 - animation.value)), child: child),
+      ),
+    );
+  }
   int _page = 0;
   bool _redirecting = false;
   static const _titles = [
@@ -69,7 +109,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         : CrossAxisAlignment.start,
                     children: [
                       if (intro) ...[
-                        Container(
+                        _reveal(Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: AppColors.primarySurface,
@@ -80,7 +120,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                             color: AppColors.primaryDark,
                             size: 28,
                           ),
-                        ),
+                        ), logo: true),
                         const SizedBox(height: 12),
                         Text(
                           'THE SMALL FARM JOURNAL',
@@ -94,7 +134,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          _titles[_page],
+                          _titles[_page].toUpperCase(),
                           style: AppTextStyles.displayLarge.copyWith(
                             color: darkIntro
                                 ? Colors.white
@@ -130,7 +170,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         ),
                         const SizedBox(height: 8),
                       ],
-                      ClipRRect(
+                      if (intro) _reveal(ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(_images[_page], height: 260,
+                          width: double.infinity, fit: BoxFit.cover),
+                      )) else ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: Image.asset(
                           _images[_page],

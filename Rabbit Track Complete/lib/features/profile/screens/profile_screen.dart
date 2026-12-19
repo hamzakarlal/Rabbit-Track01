@@ -107,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('About the farm', style: AppTextStyles.headlineMedium),
+                    Text('ABOUT THE FARM', style: AppTextStyles.headlineMedium),
                     const SizedBox(height: 6),
                     Text(
                       farm?.description?.isNotEmpty == true

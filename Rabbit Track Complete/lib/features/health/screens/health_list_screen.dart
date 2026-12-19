@@ -31,7 +31,7 @@ class HealthListScreen extends ConsumerWidget {
             return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.medical_services_outlined, size: 72, color: AppColors.textHint.withValues(alpha: 0.4)),
               const SizedBox(height: 16),
-              Text('No health records', style: AppTextStyles.headlineSmall),
+              Text('NO HEALTH RECORDS', style: AppTextStyles.headlineSmall),
             ]));
           }
           return ListView.separated(

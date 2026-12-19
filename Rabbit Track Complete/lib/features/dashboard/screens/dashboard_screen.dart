@@ -227,7 +227,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    "Today’s care",
+                    "TODAY’S CARE",
                     style: AppTextStyles.headlineLarge,
                   ),
                 ),

@@ -87,7 +87,10 @@ PreferredSizeWidget journalAppBar({
           style: AppTextStyles.displayMedium.copyWith(fontSize: 27),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          child: title,
+          child: title is Text && title.data != null
+              ? Text(title.data!.toUpperCase(), style: title.style,
+                  maxLines: 1, overflow: TextOverflow.ellipsis)
+              : title,
         ),
         if (subtitle != null)
           Text(

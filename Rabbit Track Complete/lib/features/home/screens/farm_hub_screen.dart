@@ -39,7 +39,7 @@ class FarmHubScreen extends ConsumerWidget {
               style: AppTextStyles.labelSmall.copyWith(letterSpacing: 1.5),
             ),
             const SizedBox(height: 5),
-            Text('Your farm', style: AppTextStyles.displayMedium),
+            Text('YOUR FARM', style: AppTextStyles.displayMedium),
             Text(
               farm?.location.isNotEmpty == true
                   ? '${farm!.farmName} · ${farm.location}'
@@ -96,7 +96,7 @@ class FarmHubScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 22),
-            Text('Manage the farm', style: AppTextStyles.headlineLarge),
+            Text('MANAGE THE FARM', style: AppTextStyles.headlineLarge),
             const SizedBox(height: 10),
             for (var i = 0; i < links.length; i += 2)
               Padding(

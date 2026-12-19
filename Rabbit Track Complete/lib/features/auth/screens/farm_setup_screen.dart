@@ -64,7 +64,7 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 32),
-                Text('Setup Your Farm', style: AppTextStyles.displayMedium),
+                Text('SETUP YOUR FARM', style: AppTextStyles.displayMedium),
                 const SizedBox(height: 8),
                 Text('Tell us about your rabbit farm to get started.',
                     style: AppTextStyles.bodyMedium),

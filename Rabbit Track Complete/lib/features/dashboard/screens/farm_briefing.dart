@@ -72,7 +72,7 @@ class FarmBriefing extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Farm briefing', style: AppTextStyles.headlineMedium),
+                  Text('FARM BRIEFING', style: AppTextStyles.headlineMedium),
                   Text(
                     'A snapshot of your workspace',
                     style: AppTextStyles.bodySmall,

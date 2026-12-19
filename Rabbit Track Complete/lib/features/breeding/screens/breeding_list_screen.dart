@@ -41,7 +41,7 @@ class BreedingListScreen extends ConsumerWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(Icons.favorite_outline, size: 72, color: AppColors.textHint.withValues(alpha: 0.4)),
                 const SizedBox(height: 16),
-                Text('No breeding records', style: AppTextStyles.headlineSmall),
+                Text('NO BREEDING RECORDS', style: AppTextStyles.headlineSmall),
                 const SizedBox(height: 8),
                 Text('Record your first breeding event', style: AppTextStyles.bodyMedium),
               ]),
