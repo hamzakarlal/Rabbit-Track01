@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/rabbit_meadow_animation.dart';
 import '../providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -172,8 +173,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       ],
                       if (intro) _reveal(ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.asset(_images[_page], height: 260,
-                          width: double.infinity, fit: BoxFit.cover),
+                        child: const RepaintBoundary(child: RabbitMeadowAnimation()),
                       )) else ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: Image.asset(
